@@ -67,6 +67,21 @@ describe('un nadador', () => {
     expect(totales.every((total) => total.club_id === DELFINES)).toBe(true)
   })
 
+  test('no lee la duración ni el lugar de las cargas de un compañero de club', async () => {
+    const nico = await entrar('nico')
+    const ana = await entrar('ana')
+    // Sofía, compañera de Nico en Delfines, tiene cargas con duración y lugar.
+    const deSofia = await filas(ana.from('cargas').select().eq('ficha_id', SOFIA).not('minutos', 'is', null))
+    expect(deSofia.length).toBeGreaterThan(0)
+
+    expect(await filas(nico.from('cargas').select('minutos, lugar, largo_pileta').eq('ficha_id', SOFIA))).toEqual([])
+    // Los totales semanales del club solo dan metros.
+    const totales = await filas(nico.from('totales_semanales').select().eq('ficha_id', SOFIA))
+    expect(totales.length).toBeGreaterThan(0)
+    for (const total of totales)
+      expect(Object.keys(total).sort()).toEqual(['club_id', 'ficha_id', 'metros', 'nombre', 'semana'])
+  })
+
   test('crea, modifica y borra sus propias cargas, que quedan en su club', async () => {
     const nico = await entrar('nico')
     const ficha = await miFicha(nico)
@@ -189,6 +204,8 @@ describe('crear un club', () => {
     const [creado] = await filas(lucia.from('clubes').insert(club).select())
     try {
       expect(creado.admin_id).toBe(ficha.cuenta_id)
+      // La pileta de un club empieza en 25 metros.
+      expect(creado.largo_pileta).toBe(25)
       expect((await miFicha(lucia)).club_id).toBe(creado.id)
     } finally {
       await moverFicha(ficha.id, null)
@@ -224,6 +241,22 @@ describe('roles de un club existente', () => {
     expect(await filas(ana.from('profesores').select())).toEqual(profesoresAntes)
     const [club] = await filas(ana.from('clubes').select().eq('id', DELFINES))
     expect(club.admin_id).toBe('a0000000-0000-0000-0000-000000000001')
+  })
+
+  test('solo el administrador guarda el largo de la pileta del club', async () => {
+    const ana = await entrar('ana')
+    for (const persona of ['pablo', 'nico', 'bruno', 'lucia']) {
+      const db = await entrar(persona)
+      expect(await filas(db.from('clubes').update({ largo_pileta: 50 }).eq('id', DELFINES).select())).toEqual([])
+    }
+    expect((await filas(ana.from('clubes').select().eq('id', DELFINES)))[0].largo_pileta).toBe(25)
+
+    const fueraDeLimites = await ana.from('clubes').update({ largo_pileta: 101 }).eq('id', DELFINES)
+    expect(fueraDeLimites.error?.code).toBe('23514') // check_violation
+    expect(await filas(ana.from('clubes').update({ largo_pileta: 50 }).eq('id', DELFINES).select())).toMatchObject([
+      { largo_pileta: 50 },
+    ])
+    expect(await filas(ana.from('clubes').update({ largo_pileta: 25 }).eq('id', DELFINES).select())).toHaveLength(1)
   })
 
   test('el administrador nombra y quita profesores', async () => {
