@@ -104,7 +104,9 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/secciones/`: un archivo por sección (Club, Cargar metros, Ranking, Mi evolución). Cada sección se completa en su archivo.
 - `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
 - `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
+- `src/cargas.ts`: reglas de una carga (metros y fecha) que la app valida antes de guardar.
 - `tests/permisos.test.ts`: pruebas de permisos.
+- `tests/cargas.test.ts`: pruebas de las reglas de las cargas, en la app y en la base.
 
 Términos del modelo de datos:
 
