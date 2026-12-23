@@ -1,6 +1,14 @@
 // Pruebas de las reglas de las cargas: en la app (src/cargas.ts) y en la base local.
 import { afterEach, describe, expect, test, vi } from 'vitest'
-import { hoyEn, motivoDeRechazo } from '../src/cargas'
+import {
+  hoyEn,
+  largos,
+  motivoDeRechazo,
+  motivoDeRechazoDeDuracion,
+  motivoDeRechazoDeLargo,
+  ritmo,
+  ritmoPromedio,
+} from '../src/cargas'
 import { CUENTA_ANA, CUENTA_NICO, DELFINES, HOY, SOFIA, TOMAS, dia, entrar, filas, miFicha, moverFicha } from './ayuda'
 
 const BUENOS_AIRES = 'America/Argentina/Buenos_Aires'
@@ -36,6 +44,60 @@ describe('la app', () => {
     const dispositivo = Intl.DateTimeFormat().resolvedOptions().timeZone
     expect(hoyEn(null)).toBe(hoyEn(dispositivo))
     expect(hoyEn()).toBe(hoyEn(dispositivo))
+  })
+
+  test('acepta una duración entera de 1 a 1.440 minutos y rechaza las demás', () => {
+    for (const minutos of ['1', '60', ' 90 ', '1440']) expect(motivoDeRechazoDeDuracion(minutos)).toBeNull()
+    for (const minutos of ['', '0', '-60', '1441', '45.5', 'una hora'])
+      expect(motivoDeRechazoDeDuracion(minutos)).toMatch(/entero de minutos entre 1 y 1\.440/)
+  })
+
+  test('acepta un largo de pileta entero de 10 a 100 metros y rechaza los demás', () => {
+    for (const largo of ['10', '25', ' 50 ', '100']) expect(motivoDeRechazoDeLargo(largo)).toBeNull()
+    for (const largo of ['', '0', '9', '101', '33.3', 'olímpica'])
+      expect(motivoDeRechazoDeLargo(largo)).toMatch(/entero de metros entre 10 y 100/)
+  })
+
+  test('el ritmo de una carga son los minutos y segundos cada 100 metros', () => {
+    expect(ritmo(2000, 50)).toBe('2:30')
+    expect(ritmo(3000, 61)).toBe('2:02')
+    expect(ritmo(1900, 45)).toBe('2:22') // 142,1 segundos
+    expect(ritmo(100, 60)).toBe('60:00')
+  })
+
+  test('el ritmo promedio es el tiempo total dividido por los metros totales', () => {
+    // 90 minutos en 3.000 metros. El promedio de los ritmos de cada carga (2:30 y 4:00) daría 3:15.
+    expect(
+      ritmoPromedio([
+        { metros: 2000, minutos: 50 },
+        { metros: 1000, minutos: 40 },
+      ]),
+    ).toBe('3:00')
+  })
+
+  test('las cargas sin duración no cuentan en el ritmo promedio', () => {
+    expect(
+      ritmoPromedio([
+        { metros: 2000, minutos: 50 },
+        { metros: 5000, minutos: null },
+        { metros: 1000, minutos: 40 },
+      ]),
+    ).toBe('3:00')
+    expect(ritmoPromedio([{ metros: 5000, minutos: null }])).toBeNull()
+    expect(ritmoPromedio([])).toBeNull()
+  })
+
+  test('los largos son los metros divididos por el largo de la pileta', () => {
+    expect(largos(2000, 25)).toBe('80 largos')
+    expect(largos(2000, 50)).toBe('40 largos')
+    expect(largos(25, 25)).toBe('1 largo')
+    expect(largos(50000, 10)).toBe('5.000 largos')
+  })
+
+  test('una cantidad de largos no exacta se redondea y lleva "unos"', () => {
+    expect(largos(1010, 25)).toBe('unos 40 largos') // 40,4
+    expect(largos(2000, 33)).toBe('unos 61 largos') // 60,6
+    expect(largos(10, 50)).toBe('unos 1 largo')
   })
 })
 
@@ -246,6 +308,142 @@ describe('la base', () => {
       lucia.from('cargas').insert({ ficha_id: ficha.id, fecha: dia(KIRITIMATI), metros: 100 }).select(),
     )
     await lucia.from('cargas').delete().eq('id', carga.id)
+  })
+
+  test('guarda la duración y el lugar: pileta con su largo, o aguas abiertas sin largo', async () => {
+    const nico = await entrar('nico')
+    const ficha = await miFicha(nico)
+    const nuevas = await filas(
+      nico
+        .from('cargas')
+        .insert([
+          { ficha_id: ficha.id, fecha: HOY, metros: 2000, minutos: 50, lugar: 'pileta', largo_pileta: 50 },
+          { ficha_id: ficha.id, fecha: HOY, metros: 3000, minutos: 75, lugar: 'aguas_abiertas' },
+        ])
+        .select(),
+    )
+    expect(nuevas[0]).toMatchObject({ minutos: 50, lugar: 'pileta', largo_pileta: 50 })
+    expect(nuevas[1]).toMatchObject({ minutos: 75, lugar: 'aguas_abiertas', largo_pileta: null })
+
+    // Al corregir una carga de pileta a aguas abiertas, el largo se quita.
+    const { id } = nuevas[0]
+    const conLargo = await nico.from('cargas').update({ lugar: 'aguas_abiertas' }).eq('id', id)
+    expect(conLargo.error?.code).toBe('23514')
+    const [corregida] = await filas(
+      nico.from('cargas').update({ minutos: 55, lugar: 'aguas_abiertas', largo_pileta: null }).eq('id', id).select(),
+    )
+    expect(corregida).toMatchObject({ metros: 2000, minutos: 55, lugar: 'aguas_abiertas', largo_pileta: null })
+
+    await nico.from('cargas').delete().in('id', nuevas.map((carga) => carga.id))
+  })
+
+  // Delfines tiene pileta de 25 metros, Tiburones de 50 y Lucía no tiene club.
+  test.each([
+    ['nico', 25],
+    ['carla', 50],
+    ['lucia', 25],
+  ])(
+    'una carga de %s sin duración ni lugar queda con 60 minutos, en pileta de %i metros',
+    async (persona, largo_pileta) => {
+      const db = await entrar(persona)
+      const ficha = await miFicha(db)
+      const [carga] = await filas(db.from('cargas').insert({ ficha_id: ficha.id, fecha: HOY, metros: 100 }).select())
+      expect(carga).toMatchObject({ minutos: 60, lugar: 'pileta', largo_pileta })
+      await db.from('cargas').delete().eq('id', carga.id)
+    },
+  )
+
+  test('al guardar varias cargas juntas, cada una completa solo lo que no indica', async () => {
+    const ana = await entrar('ana')
+    const fecha = '2018-03-09'
+    const nuevas = await filas(
+      ana
+        .from('cargas')
+        .insert([
+          { ficha_id: SOFIA, fecha, metros: 1000, minutos: 45 },
+          { ficha_id: TOMAS, fecha, metros: 2000, lugar: 'aguas_abiertas' },
+        ])
+        .select(),
+    )
+    expect(nuevas[0]).toMatchObject({ minutos: 45, lugar: 'pileta', largo_pileta: 25 })
+    expect(nuevas[1]).toMatchObject({ minutos: 60, lugar: 'aguas_abiertas', largo_pileta: null })
+    await ana.from('cargas').delete().in('id', nuevas.map((carga) => carga.id))
+  })
+
+  test('rechaza una duración o un largo fuera de los límites, y un largo en aguas abiertas', async () => {
+    const nico = await entrar('nico')
+    const ficha = await miFicha(nico)
+    const carga = { ficha_id: ficha.id, fecha: HOY, metros: 1000 }
+    const invalidas = [
+      { minutos: 0 },
+      { minutos: 1441 },
+      { largo_pileta: 9 },
+      { largo_pileta: 101 },
+      { lugar: 'aguas_abiertas', largo_pileta: 25 },
+      { lugar: 'río' },
+    ]
+    for (const invalida of invalidas) {
+      const { error } = await nico.from('cargas').insert({ ...carga, ...invalida })
+      expect(error?.code).toBe('23514') // check_violation
+    }
+
+    const nuevas = await filas(
+      nico
+        .from('cargas')
+        .insert([
+          { ...carga, minutos: 1, largo_pileta: 10 },
+          { ...carga, minutos: 1440, largo_pileta: 100 },
+        ])
+        .select(),
+    )
+    const ids = nuevas.map((nueva) => nueva.id)
+    for (const invalida of invalidas) {
+      const correccion = await nico.from('cargas').update(invalida).in('id', ids)
+      expect(correccion.error?.code).toBe('23514')
+    }
+    expect(await filas(nico.from('cargas').delete().in('id', ids).select())).toEqual(nuevas)
+  })
+
+  test('dos cargas del mismo día conservan cada una su duración y su ritmo', async () => {
+    const nico = await entrar('nico')
+    const ficha = await miFicha(nico)
+    const fecha = '2019-06-06'
+    const nuevas = await filas(
+      nico
+        .from('cargas')
+        .insert([
+          { ficha_id: ficha.id, fecha, metros: 2000, minutos: 50 },
+          { ficha_id: ficha.id, fecha, metros: 1000, minutos: 40 },
+        ])
+        .select(),
+    )
+    const delDia = await filas(
+      nico.from('cargas').select().eq('ficha_id', ficha.id).eq('fecha', fecha).order('metros', { ascending: false }),
+    )
+    expect(delDia.map((carga) => [carga.metros, carga.minutos, ritmo(carga.metros, carga.minutos)])).toEqual([
+      [2000, 50, '2:30'],
+      [1000, 40, '4:00'],
+    ])
+    await nico.from('cargas').delete().in('id', nuevas.map((carga) => carga.id))
+  })
+
+  test('cambiar la pileta del club no cambia el largo de las cargas ya guardadas', async () => {
+    const ana = await entrar('ana')
+    const carga = { ficha_id: SOFIA, fecha: HOY, metros: 1000 }
+    const [anterior] = await filas(ana.from('cargas').insert(carga).select())
+    expect(anterior.largo_pileta).toBe(25)
+
+    expect(await filas(ana.from('clubes').update({ largo_pileta: 50 }).eq('id', DELFINES).select())).toHaveLength(1)
+    try {
+      expect(await filas(ana.from('cargas').select().eq('id', anterior.id))).toEqual([anterior])
+      // Una carga nueva toma el largo nuevo.
+      const [nueva] = await filas(ana.from('cargas').insert(carga).select())
+      expect(nueva.largo_pileta).toBe(50)
+      await ana.from('cargas').delete().eq('id', nueva.id)
+    } finally {
+      await filas(ana.from('clubes').update({ largo_pileta: 25 }).eq('id', DELFINES).select())
+    }
+    await ana.from('cargas').delete().eq('id', anterior.id)
   })
 
   test('guarda quién hizo cada carga', async () => {
