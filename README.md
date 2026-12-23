@@ -105,9 +105,11 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
 - `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
 - `src/cargas.ts`: reglas de una carga (metros y fecha) que la app valida antes de guardar.
+- `src/evolucion.ts`: cálculo de Mi evolución (metros por día y promedio de 7 días).
 - `tests/permisos.test.ts`: pruebas de permisos.
 - `tests/cargas.test.ts`: pruebas de las reglas de las cargas, en la app y en la base.
 - `tests/club.test.ts`: pruebas del club (alta, links, roles y salida de miembros).
+- `tests/evolucion.test.ts`: pruebas de Mi evolución.
 
 Términos del modelo de datos:
 
