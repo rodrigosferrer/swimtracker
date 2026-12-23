@@ -107,6 +107,7 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/cargas.ts`: reglas de una carga (metros y fecha) que la app valida antes de guardar.
 - `tests/permisos.test.ts`: pruebas de permisos.
 - `tests/cargas.test.ts`: pruebas de las reglas de las cargas, en la app y en la base.
+- `tests/club.test.ts`: pruebas del club (alta, links, roles y salida de miembros).
 
 Términos del modelo de datos:
 
@@ -127,4 +128,9 @@ Permisos:
 - Los miembros de un club leen las fichas que hoy pertenecen al club. Un profesor crea fichas sin cuenta en su club.
 - Solo el administrador nombra o quita profesores y edita el club. Nadie puede cambiar el administrador desde la app.
 - Una persona crea un club solo si su ficha no pertenece a ninguno. Al crearlo, su ficha queda en ese club.
-- La app no puede cambiar el club de una ficha. Ese cambio se hace con funciones de la base de datos, que todavía no existen.
+- La app no puede cambiar el club ni la cuenta de una ficha. Esos cambios se hacen con funciones de la base de datos:
+  - `unirse_al_club(link)`: quien abre un link de invitación entra al club como nadador, si no pertenece a otro club.
+  - `vincular_ficha(link)`: quien abre un link de vinculación queda con la ficha sin cuenta. Las cargas de su ficha anterior pasan a esa ficha. No funciona si pertenece a otro club.
+  - `sacar_del_club(ficha)`: cada persona saca su propia ficha, un profesor saca a un nadador y el administrador saca a un profesor. Quien sale pierde el rol de profesor. Nadie saca al administrador.
+- Solo un miembro con cuenta del club recibe el rol de profesor.
+- Hay un solo link de invitación por club y un solo link de vinculación por ficha.
