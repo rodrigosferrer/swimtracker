@@ -120,6 +120,20 @@ test('una persona sin club crea un club y queda como administrador y profesor', 
   expect(await esProfesor(admin, club)).toBe(true)
 })
 
+test('quien crea un club elige el largo de la pileta, y todos los integrantes lo leen', async () => {
+  const admin = await nueva('Admin')
+  const [club] = await filas(
+    admin.from('clubes').insert({ nombre: 'Club de 50', zona_horaria: 'UTC', largo_pileta: 50 }).select(),
+  )
+  creado.clubes.push(club.id)
+  const nadador = await miembro('Nadador', await crearLink(admin, club.id))
+  for (const db of [admin, nadador]) {
+    expect(await filas(db.from('clubes').select('largo_pileta').eq('id', club.id))).toEqual([{ largo_pileta: 50 }])
+  }
+  // Un nadador no cambia el largo de la pileta.
+  expect(await filas(nadador.from('clubes').update({ largo_pileta: 25 }).eq('id', club.id).select())).toEqual([])
+})
+
 test('una persona con club no crea otro club', async () => {
   const { admin, club } = await crearClub()
   const nico = await entrar('nico')

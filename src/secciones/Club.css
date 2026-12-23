@@ -1,0 +1,142 @@
+/* Estilos propios de Club. */
+.club {
+  display: grid;
+  gap: var(--e4);
+  /* Sin esto, la columna crece con su contenido y la página se desplaza de costado. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.club header small {
+  display: block;
+}
+
+.club .entre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+
+/* Pestañas y opciones de pileta: la elegida va en azul. */
+.club .chip {
+  min-height: 44px;
+  padding: 0 var(--e4);
+  border: 1px solid var(--borde);
+  border-radius: var(--e5);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.club .chip[aria-selected='true'],
+.club .chip[aria-pressed='true'] {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: white;
+}
+
+/* Acción que quita acceso. */
+.club .boton.baja {
+  border-color: var(--rojo);
+}
+
+/* Gráfico del equipo: una barra ancha por semana. Solo la primera y la última llevan etiqueta. */
+.club .barras i {
+  width: 72%;
+  margin-left: -36%;
+}
+
+/* La semana en curso va con borde punteado y sin relleno. */
+.club .barras > div:last-child i {
+  border: 2px dashed var(--turquesa);
+  border-bottom: 0;
+  background: none;
+}
+
+.club .barras > div > span,
+.club .barras > div > strong {
+  display: flex;
+  min-height: 1.4em;
+  white-space: nowrap;
+}
+
+.club .barras > div:last-child > strong {
+  justify-content: flex-end;
+}
+
+.club .persona {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 46px;
+  gap: var(--e3);
+  align-items: center;
+  padding: var(--e2) 0;
+  border-top: 1px solid var(--borde);
+}
+
+/* El botón del menú ocupa justo su columna: su borde derecho coincide con el de las líneas. */
+.club .persona .acciones {
+  display: block;
+}
+
+.club .persona .acciones > button {
+  width: 100%;
+  padding: 0;
+}
+
+.club .persona > span:nth-child(2) {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
+/* La minilínea toma el color de la persona: turquesa, o coral para quien usa la app. */
+.club .minilinea {
+  width: 80px;
+  height: auto;
+  color: var(--turquesa);
+}
+
+.club .minilinea circle {
+  fill: currentColor;
+}
+
+.club .persona.yo .minilinea {
+  color: var(--coral);
+}
+
+.club .repetidos label {
+  overflow-wrap: anywhere;
+}
+
+/* Resultado de la última acción. Queda a la vista sobre el menú, en cualquier punto de la página. */
+.club .avisos {
+  position: fixed;
+  z-index: 3;
+  left: var(--e4);
+  right: var(--e4);
+  bottom: 88px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.club .avisos p {
+  padding: var(--e3) var(--e4);
+  border-radius: var(--radio-control);
+  box-shadow: 0 8px 24px rgb(8 38 58 / 0.18);
+}
+
+.club .avisos [role='status'] {
+  background: var(--azul);
+  color: white;
+}
+
+@media (min-width: 900px) {
+  .club .avisos {
+    left: calc(var(--ancho-menu) + var(--e6));
+    right: var(--e6);
+    bottom: var(--e6);
+  }
+}
