@@ -3,6 +3,7 @@ import { supabase } from '../supabase'
 import { useSesion } from '../sesion'
 import { conPosiciones, semanaEnCurso, sumarDias } from '../semana'
 import { Boton, EstadoVacio, MensajeError, Tabla } from '../ui'
+import './Ranking.css'
 
 type Fila = { ficha_id: string; nombre: string; metros: number; posicion: number }
 

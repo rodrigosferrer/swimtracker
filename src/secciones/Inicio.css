@@ -1,0 +1,136 @@
+/* Estilos propios de Inicio. */
+.inicio {
+  display: grid;
+  gap: var(--e4);
+  /* Sin esto, una columna crece con su contenido y la página se desplaza de costado. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.inicio .semana {
+  gap: var(--e4);
+  padding: var(--e5) var(--e4);
+}
+
+.inicio .total {
+  font-size: clamp(64px, 18vw, 112px);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.inicio .total span {
+  margin-left: 0.15em;
+  font-size: 0.32em;
+}
+
+.inicio .semana a:not(.boton) {
+  font-weight: 600;
+}
+
+.inicio .leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2) var(--e4);
+}
+
+.inicio .leyenda span {
+  display: flex;
+  align-items: center;
+  gap: var(--e2);
+}
+
+.inicio .leyenda i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--azul-apagado);
+}
+
+.inicio .leyenda i.yo {
+  background: var(--coral);
+}
+
+.inicio .entre {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--e2);
+}
+
+.inicio .puestos {
+  display: grid;
+  gap: 2px;
+}
+
+.inicio .puestos div {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--e2);
+  align-items: center;
+  padding: var(--e2) var(--e3);
+  border-radius: var(--radio-control);
+}
+
+.inicio .puestos .yo {
+  background: var(--coral-suave);
+  font-weight: 600;
+}
+
+.inicio .grande {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.inicio .racha {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: var(--e1);
+}
+
+.inicio .racha i {
+  height: 16px;
+  border-radius: 8px;
+  background: var(--turquesa-suave);
+}
+
+.inicio .racha .hecha {
+  background: var(--turquesa);
+}
+
+.inicio .racha .actual {
+  background: none;
+  border: 2px dashed var(--coral);
+}
+
+.inicio .racha .hecha.actual {
+  border: 0;
+  background: var(--coral);
+}
+
+.inicio .avance {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--turquesa-suave);
+  overflow: hidden;
+}
+
+.inicio .avance i {
+  display: block;
+  height: 100%;
+  background: var(--coral);
+}
+
+@media (min-width: 900px) {
+  .inicio {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--e5);
+    align-items: start;
+  }
+
+  .inicio .semana {
+    padding: var(--e6);
+  }
+
+  .inicio .lateral {
+    gap: var(--e5);
+  }
+}

@@ -1,0 +1,16 @@
+/* Estilos propios de Ranking. */
+/* Semana elegida entre los botones de anterior y siguiente. */
+.semanas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2);
+  text-align: center;
+}
+
+.ganador {
+  padding: var(--e3);
+  border-radius: var(--radio-control);
+  background: var(--amarillo);
+  font-weight: 600;
+}

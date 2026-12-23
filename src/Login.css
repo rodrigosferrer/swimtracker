@@ -1,0 +1,71 @@
+/* Estilos propios de Entrar. */
+.entrar {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: var(--azul);
+  color: white;
+}
+
+.entrar main {
+  position: relative;
+  z-index: 1;
+  max-width: none;
+  min-height: 100vh;
+  align-content: space-between;
+  gap: var(--e6);
+  padding: var(--e6) var(--e5);
+}
+
+.entrar .marca {
+  font-size: 20px;
+}
+
+.entrar h1 {
+  max-width: 9ch;
+  font-size: clamp(46px, 11vw, 104px);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.entrar .pie {
+  display: grid;
+  gap: var(--e4);
+  max-width: 360px;
+}
+
+.entrar .boton.secundario {
+  background: var(--azul);
+  color: white;
+}
+
+.entrar small {
+  color: var(--sobre-azul);
+}
+
+/* Cada carril tiene abajo su línea de boyas. El nadador entra desde la derecha. */
+.carriles {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+}
+
+.carriles i {
+  position: relative;
+  background: linear-gradient(90deg, var(--azul-claro) 0 26px, transparent 26px 34px) 0 100% / 34px 6px repeat-x;
+}
+
+.carriles b {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 8px 0 0 8px;
+  background: var(--azul-claro);
+}
+
+.carriles .yo b {
+  background: var(--coral);
+}

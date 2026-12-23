@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { supabase } from '../supabase'
 import { useSesion } from '../sesion'
 import { hoyEn, motivoDeRechazo } from '../cargas'
-import { Boton, Campo, EstadoVacio, MensajeError, Tabla } from '../ui'
+import { Boton, Campo, EstadoVacio, MensajeError, Tabla, nombrePropio } from '../ui'
 
 type Club = { id: string; nombre: string; zona_horaria: string; admin_id: string }
 type Persona = { id: string; nombre: string; cuenta_id: string | null; club_id: string | null }
@@ -32,7 +32,7 @@ function fechaLegible(fecha: string) {
 
 // Cargas de una ficha, de la más reciente a la más antigua. Cada una se corrige o se borra.
 function Lista({ fichaId, clubes, fichas }: Datos & { fichaId: string }) {
-  const { sesion } = useSesion()
+  const { sesion, ficha } = useSesion()
   const [cargas, setCargas] = useState<Carga[]>()
   const [error, setError] = useState('')
   const [edicion, setEdicion] = useState<{ id: string; fecha: string; metros: string }>()
@@ -74,7 +74,7 @@ function Lista({ fichaId, clubes, fichas }: Datos & { fichaId: string }) {
   }
 
   function quienCargo(carga: Carga) {
-    if (carga.creado_por === sesion!.user.id) return 'Vos'
+    if (carga.creado_por === sesion!.user.id) return nombrePropio(ficha!.nombre, true)
     return fichas.find((ficha) => ficha.cuenta_id && ficha.cuenta_id === carga.creado_por)?.nombre ?? 'Otra persona'
   }
 

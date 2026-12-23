@@ -10,8 +10,13 @@ export function sumarDias(fecha: string, dias: number) {
 export function semanaEnCurso(zonaHoraria: string, ahora = new Date()) {
   // El formato 'en-CA' da AAAA-MM-DD.
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: zonaHoraria }).format(ahora)
-  const diasDesdeLunes = (new Date(hoy + 'T00:00:00Z').getUTCDay() + 6) % 7
-  return sumarDias(hoy, -diasDesdeLunes)
+  return lunesDe(hoy)
+}
+
+// Semana a la que pertenece una fecha.
+export function lunesDe(fecha: string) {
+  const diasDesdeLunes = (new Date(fecha + 'T00:00:00Z').getUTCDay() + 6) % 7
+  return sumarDias(fecha, -diasDesdeLunes)
 }
 
 // Posición de cada fila de un ranking ordenado de mayor a menor. Los empates comparten posición: 1, 1, 3.
