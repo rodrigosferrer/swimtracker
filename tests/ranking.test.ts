@@ -1,12 +1,8 @@
 // Pruebas del ranking semanal contra la base local con los datos de supabase/seed.sql.
-import { createClient } from '@supabase/supabase-js'
 import { describe, expect, test } from 'vitest'
 import { conPosiciones, semanaEnCurso } from '../src/semana'
+import { DELFINES, SOFIA, TIBURONES, TOMAS, cliente, entrar, filas } from './ayuda'
 
-const DELFINES = 'c0000000-0000-0000-0000-000000000001'
-const TIBURONES = 'c0000000-0000-0000-0000-000000000002'
-const SOFIA = 'f0000000-0000-0000-0000-000000000001' // ficha sin cuenta de Delfines
-const TOMAS = 'f0000000-0000-0000-0000-000000000002' // ficha sin cuenta de Delfines
 const CUENTA_PABLO = 'a0000000-0000-0000-0000-000000000002'
 // Semanas anteriores a los datos de ejemplo. 2024-01-01 y 2024-01-08 son lunes.
 const SEMANA = '2024-01-01'
@@ -14,29 +10,6 @@ const DOMINGO = '2024-01-07'
 const SEMANA_SIGUIENTE = '2024-01-08'
 
 type Db = ReturnType<typeof cliente>
-
-function cliente() {
-  return createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, {
-    auth: { persistSession: false },
-  })
-}
-
-async function entrar(persona: string) {
-  const db = cliente()
-  const { error } = await db.auth.signInWithPassword({
-    email: `${persona}@ejemplo.test`,
-    password: 'swimtracker',
-  })
-  if (error) throw error
-  return db
-}
-
-// Filas que devuelve una consulta. Falla si la consulta da error.
-async function filas<T>(consulta: PromiseLike<{ data: T[] | null; error: unknown }>) {
-  const { data, error } = await consulta
-  expect(error).toBeNull()
-  return data!
-}
 
 // Ranking de Delfines en una semana, como lo pide la app: [ficha, posición, metros].
 async function ranking(db: Db, semana: string) {

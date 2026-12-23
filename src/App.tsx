@@ -5,6 +5,7 @@ import { supabase } from './supabase'
 import { Boton, MensajeError } from './ui'
 import Login from './Login'
 import Perfil from './Perfil'
+import AbrirLink from './AbrirLink'
 import Club from './secciones/Club'
 import CargarMetros from './secciones/CargarMetros'
 import Ranking from './secciones/Ranking'
@@ -61,6 +62,8 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route element={<Privado />}>
             <Route path="/club" element={<Club />} />
+            <Route path="/invitacion/:token" element={<AbrirLink funcion="unirse_al_club" />} />
+            <Route path="/vincular/:token" element={<AbrirLink funcion="vincular_ficha" />} />
             <Route path="/cargar" element={<CargarMetros />} />
             <Route path="/ranking" element={<Ranking />} />
             <Route path="/evolucion" element={<MiEvolucion />} />

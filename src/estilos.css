@@ -86,7 +86,9 @@ nav a.active {
   color: var(--tenue);
 }
 
-.campo input {
+.campo input,
+.campo select,
+.campo textarea {
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border: 1px solid var(--borde);
@@ -146,4 +148,20 @@ nav a.active {
   border-radius: 0.5rem;
   background: #fff4d6;
   font-weight: 600;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+input[aria-invalid='true'] {
+  border-color: var(--rojo);
+}
+
+.tabla input {
+  min-height: 2.75rem;
+  max-width: 100%;
+  font-size: 1rem;
 }

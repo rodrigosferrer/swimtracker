@@ -53,5 +53,7 @@ select f.id, d::date, 500 + abs(hashtext(f.id::text || d::text)) % 30 * 100,
   coalesce(f.cuenta_id, c.admin_id)
 from public.fichas f
 left join public.clubes c on c.id = f.club_id
-cross join generate_series(current_date - 62, current_date, interval '1 day') as d
+-- Hoy en la zona horaria de los clubes de ejemplo: la base rechaza fechas futuras.
+cross join (select (now() at time zone 'America/Argentina/Buenos_Aires')::date as fecha) as hoy
+cross join generate_series(hoy.fecha - 62, hoy.fecha, interval '1 day') as d
 where abs(hashtext(d::text || f.id::text)) % 7 < 3;
