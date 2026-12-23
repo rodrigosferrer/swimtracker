@@ -86,7 +86,9 @@ nav a.active {
   color: var(--tenue);
 }
 
-.campo input {
+.campo input,
+.campo select,
+.campo textarea {
   min-height: 2.75rem;
   padding: 0 0.75rem;
   border: 1px solid var(--borde);
