@@ -18,26 +18,6 @@
   gap: var(--e2);
 }
 
-/* Pestañas y opciones de pileta: la elegida va en azul. */
-.club .chip {
-  min-height: 44px;
-  padding: 0 var(--e4);
-  border: 1px solid var(--borde);
-  border-radius: var(--e5);
-  background: var(--superficie);
-  color: var(--texto);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.club .chip[aria-selected='true'],
-.club .chip[aria-pressed='true'] {
-  border-color: var(--azul);
-  background: var(--azul);
-  color: white;
-}
-
 /* Acción que quita acceso. */
 .club .boton.baja {
   border-color: var(--rojo);

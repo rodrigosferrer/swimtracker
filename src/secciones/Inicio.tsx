@@ -8,6 +8,7 @@ import { leerTodo } from '../leerTodo'
 import { logros, proximoLogro, rachas, semanasGanadas, type Carga, type Logro } from '../progreso'
 import { conPosiciones, lunesDe, sumarDias } from '../semana'
 import { Boton, EstadoVacio, GraficoDeBarras, MensajeError, nombrePropio } from '../ui'
+import { MiPedido } from '../Pedidos'
 import './Inicio.css'
 
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo']
@@ -93,18 +94,7 @@ export default function Inicio() {
   }
 
   const { club, hoy, cargas, totales } = datos
-  const sinClub = !club && (
-    <section className="bloque">
-      <h2>Sumate a un club</h2>
-      <p>
-        Para competir por el primer puesto, abrí el link de invitación que comparte el profesor de un club.
-        También podés crear un club nuevo.
-      </p>
-      <Link className="boton secundario" to="/club">
-        Ir a Club
-      </Link>
-    </section>
-  )
+  const sinClub = !club && <MiPedido />
 
   if (cargas.length === 0) {
     return (

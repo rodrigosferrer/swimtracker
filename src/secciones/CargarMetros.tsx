@@ -155,7 +155,7 @@ function Lista({ fichaId, clubes, fichas }: Datos & { fichaId: string }) {
 
 // Carga de la propia ficha y lista de sus cargas.
 function MisMetros({ clubes, fichas }: Datos) {
-  const { ficha } = useSesion()
+  const { ficha, refrescarFicha } = useSesion()
   const hoy = hoyEn(zonaDe(ficha!.club_id, clubes))
   const [fecha, setFecha] = useState(hoy)
   const [metros, setMetros] = useState('')
@@ -166,9 +166,9 @@ function MisMetros({ clubes, fichas }: Datos) {
     evento.preventDefault()
     const motivo = motivoDeRechazo(fecha, metros, hoy)
     if (motivo) return setError(motivo)
-    const { error } = await supabase
-      .from('cargas')
-      .insert({ ficha_id: ficha!.id, fecha, metros: Number(metros) })
+    // Sin club, la ficha pudo cambiar: un profesor pudo aceptar el pedido y unirla con otra ficha.
+    const { id } = ficha!.club_id ? ficha! : (await refrescarFicha())!
+    const { error } = await supabase.from('cargas').insert({ ficha_id: id, fecha, metros: Number(metros) })
     if (error) return setError(mensajeDeError(error))
     setError('')
     setMetros('')

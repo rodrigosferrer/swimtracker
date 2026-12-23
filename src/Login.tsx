@@ -12,7 +12,8 @@ const PERSONAS_DE_EJEMPLO = [
   ['nico', 'Nico (nadador de Delfines)'],
   ['bruno', 'Bruno (administrador de Tiburones)'],
   ['carla', 'Carla (nadadora de Tiburones)'],
-  ['lucia', 'Lucía (sin club)'],
+  ['lucia', 'Lucía (sin club, primer ingreso)'],
+  ['marcos', 'Marcos (pedido pendiente en Delfines)'],
 ]
 
 export default function Login() {

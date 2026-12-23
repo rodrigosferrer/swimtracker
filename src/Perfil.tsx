@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { supabase } from './supabase'
 import { useSesion } from './sesion'
 import { Boton, Campo, MensajeError } from './ui'
+import { ElegirProfesor } from './Pedidos'
 
 export default function Perfil() {
   const { sesion, ficha, recargarFicha } = useSesion()
@@ -67,12 +68,13 @@ export default function Perfil() {
           <>
             <h2>{club.nombre}</h2>
             <p>Sos {club.rol} de este club.</p>
+            <ElegirProfesor />
           </>
         ) : (
           !ficha!.club_id && (
             <>
               <h2>Sin club</h2>
-              <p>Para sumarte a un club, abrí el link de invitación que comparte su profesor.</p>
+              <p>Para sumarte a un club, pedí entrar desde Club o abrí el link de invitación que comparte su profesor.</p>
             </>
           )
         )}
