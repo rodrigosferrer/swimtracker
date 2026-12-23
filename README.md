@@ -31,7 +31,7 @@ Datos de ejemplo (`supabase/seed.sql`):
 | Diego | Tiburones | Nadador sin cuenta |
 | Lucía | Sin club | Nadadora |
 
-Cada ficha tiene cargas de las últimas nueve semanas.
+Cada ficha tiene cargas de las últimas nueve semanas, con duraciones distintas, en pileta y en aguas abiertas. Delfines tiene pileta de 25 metros y Tiburones de 50. Cada ficha tiene un día con dos cargas. Las cargas de las primeras tres semanas no tienen duración ni lugar.
 
 - `npm run db:reset` borra la base local y vuelve a cargar los datos de ejemplo.
 - `npm run db:stop` apaga Supabase local.
@@ -103,7 +103,7 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
 - `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
 - `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
-- `docs/capturas/`: capturas de Inicio, Entrar y Perfil en 360 px y en 1280 px de ancho.
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil y las dos pantallas de Cargar en 360 px y en 1280 px de ancho.
 
 Estilos y piezas comunes:
 
@@ -118,8 +118,9 @@ Términos del modelo de datos:
 
 - Cuenta: el acceso de una persona a la app (`auth.users`).
 - Ficha (`fichas`): el registro de una persona como nadador. Puede existir sin cuenta. Una cuenta tiene una sola ficha.
-- Club (`clubes`): agrupa fichas. Tiene un administrador (`admin_id`) y profesores (`profesores`). El administrador también es profesor.
-- Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento.
+- Club (`clubes`): agrupa fichas. Tiene un administrador (`admin_id`) y profesores (`profesores`). El administrador también es profesor. Guarda el largo de su pileta en metros (`largo_pileta`, de 10 a 100), que empieza en 25.
+- Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento. También guarda la duración en minutos (`minutos`, de 1 a 1.440), el lugar (`lugar`: `pileta` o `aguas_abiertas`) y, en pileta, el largo de la pileta (`largo_pileta`). Una carga nueva que no los indica queda con 60 minutos, en pileta y con el largo de la pileta del club, o 25 metros sin club. Las cargas anteriores a estos datos no tienen duración ni lugar.
+- Ritmo: minutos y segundos cada 100 metros. El ritmo promedio de varias cargas es el tiempo total dividido por los metros totales, sin contar las cargas sin duración.
 - Link (`links`): invitación a un club, o vinculación de una ficha sin cuenta con una cuenta.
 - `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club, con el nombre de la ficha.
 
