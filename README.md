@@ -103,7 +103,7 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
 - `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
 - `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
-- `docs/capturas/`: capturas de Inicio, Entrar y Perfil en 360 px y en 1280 px de ancho.
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil y Evolución en 360 px y en 1280 px de ancho.
 
 Estilos y piezas comunes:
 
@@ -111,7 +111,8 @@ Estilos y piezas comunes:
 - Cada pantalla puede tener estilos propios en un archivo `.css` con su mismo nombre, al lado. Ese archivo usa las variables comunes. No define colores ni medidas nuevos.
 - `src/ui.tsx` tiene las piezas comunes: botón, campo, tabla, mensaje de error, estado vacío, avatar, gráfico de barras, minilínea de 8 semanas, menú de acciones y diálogo.
 - `nombrePropio` de `src/ui.tsx` da el nombre de la persona en una lista con otras personas: "Pablo (yo)". Donde ese texto no entra, da "Yo".
-- `src/progreso.ts` calcula la racha y los logros a partir de las cargas.
+- `src/progreso.ts` calcula la racha y los logros a partir de las cargas. También calcula la fecha de cada logro y el mejor puesto en una semana cerrada.
+- `src/evolucion.ts` calcula los metros por día, los metros por semana y la mejor semana. `leerCargas` lee todas las cargas de una ficha.
 - `src/leerTodo.ts` lee una consulta completa. Una consulta sola devuelve 1.000 filas como máximo.
 
 Términos del modelo de datos:

@@ -20,6 +20,9 @@
   --sobre-azul: #b9d8e0;
   /* Amarillo: primer puesto y mejor semana. */
   --amarillo: #ffcf33;
+  /* Calendario de constancia: día sin metros y día con pocos metros. Los niveles altos usan turquesa y azul. */
+  --nivel-0: #dcebee;
+  --nivel-1: #8fd0d9;
   --verde: #0b7a4b;
   --rojo: #b3261e;
 
