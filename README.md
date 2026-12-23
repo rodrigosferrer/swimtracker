@@ -104,7 +104,9 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/secciones/`: un archivo por sección (Club, Cargar metros, Ranking, Mi evolución). Cada sección se completa en su archivo.
 - `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
 - `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
+- `src/evolucion.ts`: cálculo de Mi evolución (metros por día y promedio de 7 días).
 - `tests/permisos.test.ts`: pruebas de permisos.
+- `tests/evolucion.test.ts`: pruebas de Mi evolución.
 
 Términos del modelo de datos:
 
