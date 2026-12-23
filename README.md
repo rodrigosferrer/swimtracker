@@ -1,1 +1,136 @@
-# swimtracker
+# SwimTracker
+
+App web para que cada nadador registre los metros que nada por fecha, con clubes, profesores y ranking semanal.
+
+La web es una app de React (Vite) que se publica en Vercel. Los datos y el login viven en Supabase.
+
+## Correr en local
+
+Necesitás Node 22 o superior y Docker en ejecución. (Probado con Node 26.)
+
+```sh
+npm install
+npm run db:start   # levanta Supabase local, crea las tablas y carga los datos de ejemplo
+npm run dev        # abre la app en http://localhost:5173
+```
+
+La primera vez, `npm run db:start` descarga las imágenes de Supabase y tarda unos minutos.
+
+La pantalla de login muestra un botón por cada persona de ejemplo. Ese acceso solo existe en local: no necesita la credencial de Google y no forma parte de la versión publicada. El botón "Entrar con Google" no funciona en local.
+
+Datos de ejemplo (`supabase/seed.sql`):
+
+| Persona | Club | Rol |
+| --- | --- | --- |
+| Ana | Delfines | Administradora |
+| Pablo | Delfines | Profesor |
+| Nico | Delfines | Nadador |
+| Sofía, Tomás | Delfines | Nadadores sin cuenta |
+| Bruno | Tiburones | Administrador |
+| Carla | Tiburones | Nadadora |
+| Diego | Tiburones | Nadador sin cuenta |
+| Lucía | Sin club | Nadadora |
+
+Cada ficha tiene cargas de las últimas nueve semanas.
+
+- `npm run db:reset` borra la base local y vuelve a cargar los datos de ejemplo.
+- `npm run db:stop` apaga Supabase local.
+- Supabase Studio queda en http://127.0.0.1:54323 para mirar las tablas.
+
+## Pruebas
+
+```sh
+npm run db:start   # si no está corriendo
+npm test
+```
+
+Las pruebas consultan la base local directamente y verifican los permisos con las personas de ejemplo. Dejan los datos de ejemplo como estaban, así que se pueden repetir sin reiniciar la base. Si modificaste los datos de ejemplo a mano, corré antes `npm run db:reset`.
+
+## Publicar
+
+La persona dueña del proyecto crea tres cosas, todas gratuitas:
+
+1. Un proyecto de Supabase.
+2. Una credencial de Google (cliente OAuth).
+3. Un proyecto de Vercel.
+
+### 1. Proyecto de Supabase
+
+1. Creá un proyecto en https://supabase.com/dashboard.
+2. Anotá el identificador del proyecto (`<ref>`), la URL (`https://<ref>.supabase.co`) y la clave pública (`anon` o `publishable`). Están en la configuración de API del proyecto.
+3. Creá las tablas y los permisos desde este repositorio:
+
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   ```
+
+   `db push` no carga los datos de ejemplo.
+
+### 2. Credencial de Google
+
+1. En https://console.cloud.google.com, creá un proyecto y configurá la pantalla de consentimiento de OAuth.
+2. Creá un "ID de cliente de OAuth" de tipo "Aplicación web".
+3. En "URI de redireccionamiento autorizados", agregá `https://<ref>.supabase.co/auth/v1/callback`.
+4. Copiá el ID de cliente y el secreto.
+5. En Supabase, en Authentication → Sign In / Providers, activá Google y pegá el ID de cliente y el secreto.
+6. En la misma pantalla, desactivá el proveedor Email. Así la versión publicada solo acepta el login con Google.
+
+### 3. Proyecto de Vercel
+
+1. En https://vercel.com, importá este repositorio. Vercel detecta Vite y no hace falta cambiar la configuración de build.
+2. Antes de publicar, cargá dos variables de entorno:
+   - `VITE_SUPABASE_URL`: la URL del proyecto de Supabase.
+   - `VITE_SUPABASE_ANON_KEY`: la clave pública del proyecto de Supabase.
+3. Publicá y anotá la dirección de la app (por ejemplo `https://swimtracker.vercel.app`).
+4. En Supabase, en Authentication → URL Configuration:
+   - En "Site URL", poné la dirección de la app.
+   - En "Redirect URLs", agregá la dirección de la app seguida de `/login`.
+
+Después de esto, "Entrar con Google" funciona en la dirección publicada.
+
+Para publicar cambios posteriores: cada push a la rama principal publica la web en Vercel. Si el cambio agrega migraciones en `supabase/migrations/`, corré también `npx supabase db push`.
+
+### Límites del plan gratuito de Supabase
+
+- 500 MB de base de datos por proyecto.
+- Supabase pausa el proyecto tras 1 semana sin actividad. Se reactiva desde su panel.
+
+## Cómo está armado
+
+- `supabase/migrations/`: tablas y permisos. La base de datos aplica los permisos, no la app.
+- `supabase/seed.sql`: datos de ejemplo para local.
+- `src/secciones/`: un archivo por sección (Club, Cargar metros, Ranking, Mi evolución). Cada sección se completa en su archivo.
+- `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
+- `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
+- `src/cargas.ts`: reglas de una carga (metros y fecha) que la app valida antes de guardar.
+- `tests/permisos.test.ts`: pruebas de permisos.
+- `tests/cargas.test.ts`: pruebas de las reglas de las cargas, en la app y en la base.
+- `tests/club.test.ts`: pruebas del club (alta, links, roles y salida de miembros).
+
+Términos del modelo de datos:
+
+- Cuenta: el acceso de una persona a la app (`auth.users`).
+- Ficha (`fichas`): el registro de una persona como nadador. Puede existir sin cuenta. Una cuenta tiene una sola ficha.
+- Club (`clubes`): agrupa fichas. Tiene un administrador (`admin_id`) y profesores (`profesores`). El administrador también es profesor.
+- Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento.
+- Link (`links`): invitación a un club, o vinculación de una ficha sin cuenta con una cuenta.
+- `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club, con el nombre de la ficha.
+
+Permisos:
+
+- Sin sesión, nadie lee ni escribe nada.
+- Cada persona lee y modifica todas las cargas de su ficha, también las de clubes anteriores.
+- Un profesor lee, crea, modifica y borra las cargas de las fichas que hoy pertenecen a su club. Esto incluye las cargas personales y las de clubes anteriores de esas fichas. Cuando una ficha sale del club, el profesor pierde el acceso a todas sus cargas.
+- El club guardado en una carga no cambia y no da acceso al detalle. Solo define en qué `totales_semanales` entra la carga.
+- Un nadador no lee el detalle diario de otra ficha. De su club lee `totales_semanales`, que conserva los totales y el nombre de las fichas que ya salieron.
+- Los miembros de un club leen las fichas que hoy pertenecen al club. Un profesor crea fichas sin cuenta en su club.
+- Solo el administrador nombra o quita profesores y edita el club. Nadie puede cambiar el administrador desde la app.
+- Una persona crea un club solo si su ficha no pertenece a ninguno. Al crearlo, su ficha queda en ese club.
+- La app no puede cambiar el club ni la cuenta de una ficha. Esos cambios se hacen con funciones de la base de datos:
+  - `unirse_al_club(link)`: quien abre un link de invitación entra al club como nadador, si no pertenece a otro club.
+  - `vincular_ficha(link)`: quien abre un link de vinculación queda con la ficha sin cuenta. Las cargas de su ficha anterior pasan a esa ficha. No funciona si pertenece a otro club.
+  - `sacar_del_club(ficha)`: cada persona saca su propia ficha, un profesor saca a un nadador y el administrador saca a un profesor. Quien sale pierde el rol de profesor. Nadie saca al administrador.
+- Solo un miembro con cuenta del club recibe el rol de profesor.
+- Hay un solo link de invitación por club y un solo link de vinculación por ficha.
