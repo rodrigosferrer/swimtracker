@@ -235,3 +235,20 @@ nav a.active {
   stroke: white;
   stroke-width: 2;
 }
+
+/* Ranking: semana elegida entre los botones de anterior y siguiente. */
+.semanas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.ganador {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #fff4d6;
+  font-weight: 600;
+}

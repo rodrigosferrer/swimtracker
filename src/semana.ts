@@ -1,0 +1,23 @@
+// Semanas de lunes a domingo. Una semana se identifica por la fecha de su lunes (AAAA-MM-DD).
+
+export function sumarDias(fecha: string, dias: number) {
+  const d = new Date(fecha + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + dias)
+  return d.toISOString().slice(0, 10)
+}
+
+// Semana en curso en la zona horaria del club. Cambia el lunes a las 00:00 de esa zona.
+export function semanaEnCurso(zonaHoraria: string, ahora = new Date()) {
+  // El formato 'en-CA' da AAAA-MM-DD.
+  const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: zonaHoraria }).format(ahora)
+  const diasDesdeLunes = (new Date(hoy + 'T00:00:00Z').getUTCDay() + 6) % 7
+  return sumarDias(hoy, -diasDesdeLunes)
+}
+
+// Posición de cada fila de un ranking ordenado de mayor a menor. Los empates comparten posición: 1, 1, 3.
+export function conPosiciones<T extends { metros: number }>(filas: T[]) {
+  return filas.map((fila, i) => ({
+    ...fila,
+    posicion: filas.findIndex((otra) => otra.metros === fila.metros) + 1,
+  }))
+}
