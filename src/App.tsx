@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { ProveedorDeSesion, useSesion } from './sesion'
+import { supabase } from './supabase'
+import { Boton, MensajeError } from './ui'
 import Login from './Login'
 import Perfil from './Perfil'
 import Club from './secciones/Club'
@@ -10,7 +12,7 @@ import MiEvolucion from './secciones/MiEvolucion'
 
 // Secciones privadas: sin sesión, manda al login y recuerda la sección pedida.
 function Privado() {
-  const { sesion, ficha } = useSesion()
+  const { sesion, ficha, errorDeFicha, recargarFicha } = useSesion()
   const { pathname, search } = useLocation()
 
   useEffect(() => {
@@ -21,6 +23,17 @@ function Privado() {
   if (!sesion) {
     sessionStorage.setItem('volver', pathname + search)
     return <Navigate to="/login" replace />
+  }
+  if (errorDeFicha) {
+    return (
+      <main className="pila">
+        <MensajeError>No se pudieron cargar tus datos. Revisá tu conexión y probá de nuevo.</MensajeError>
+        <Boton onClick={recargarFicha}>Reintentar</Boton>
+        <Boton secundario onClick={() => supabase.auth.signOut()}>
+          Cerrar sesión
+        </Boton>
+      </main>
+    )
   }
   if (!ficha) return null
 

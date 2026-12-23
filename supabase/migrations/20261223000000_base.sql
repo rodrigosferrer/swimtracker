@@ -79,6 +79,12 @@ language sql stable security definer set search_path = '' as $$
     or exists (select 1 from public.profesores where club_id = club and cuenta_id = auth.uid())
 $$;
 
+-- Profesor del club al que hoy pertenece la ficha.
+create function public.es_profesor_de_ficha(ficha uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select public.es_profesor((select club_id from public.fichas where id = ficha))
+$$;
+
 -- Primer inicio de sesión: crea la ficha de la cuenta con el nombre que informa Google.
 create function public.crear_ficha_de_cuenta() returns trigger
 language plpgsql security definer set search_path = '' as $$
@@ -100,10 +106,14 @@ create trigger crear_ficha_de_cuenta after insert on auth.users
 for each row execute function public.crear_ficha_de_cuenta();
 
 -- Quien crea un club pasa a pertenecer a ese club.
+-- Una ficha pertenece a un club a la vez: si ya tiene club, la creación falla.
 create function public.sumar_admin_al_club() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
-  update public.fichas set club_id = new.id where cuenta_id = new.admin_id;
+  update public.fichas set club_id = new.id where cuenta_id = new.admin_id and club_id is null;
+  if not found then
+    raise exception 'La ficha de la cuenta ya pertenece a un club';
+  end if;
   return new;
 end;
 $$;
@@ -136,10 +146,12 @@ revoke all on public.clubes, public.fichas, public.profesores, public.cargas, pu
   from anon, authenticated;
 revoke execute on function
   public.mi_ficha(), public.mi_club(), public.es_admin(uuid), public.es_profesor(uuid),
+  public.es_profesor_de_ficha(uuid),
   public.crear_ficha_de_cuenta(), public.sumar_admin_al_club(), public.completar_carga()
   from public, anon;
 grant execute on function
-  public.mi_ficha(), public.mi_club(), public.es_admin(uuid), public.es_profesor(uuid)
+  public.mi_ficha(), public.mi_club(), public.es_admin(uuid), public.es_profesor(uuid),
+  public.es_profesor_de_ficha(uuid)
   to authenticated;
 
 -- Las columnas que no figuran en un grant no se pueden escribir desde la app.
@@ -177,15 +189,16 @@ create policy profesores_insert on public.profesores for insert to authenticated
 create policy profesores_delete on public.profesores for delete to authenticated
   using (public.es_admin(club_id));
 
--- Cargas: acceso para la ficha propia y para los profesores del club de la carga.
+-- Cargas: acceso para la ficha propia y para los profesores del club al que la ficha pertenece hoy.
+-- El club guardado en la carga no da acceso: solo define en qué totales entra.
 create policy cargas_select on public.cargas for select to authenticated
-  using (ficha_id = public.mi_ficha() or public.es_profesor(club_id));
+  using (ficha_id = public.mi_ficha() or public.es_profesor_de_ficha(ficha_id));
 create policy cargas_insert on public.cargas for insert to authenticated
-  with check (ficha_id = public.mi_ficha() or public.es_profesor(club_id));
+  with check (ficha_id = public.mi_ficha() or public.es_profesor_de_ficha(ficha_id));
 create policy cargas_update on public.cargas for update to authenticated
-  using (ficha_id = public.mi_ficha() or public.es_profesor(club_id));
+  using (ficha_id = public.mi_ficha() or public.es_profesor_de_ficha(ficha_id));
 create policy cargas_delete on public.cargas for delete to authenticated
-  using (ficha_id = public.mi_ficha() or public.es_profesor(club_id));
+  using (ficha_id = public.mi_ficha() or public.es_profesor_de_ficha(ficha_id));
 
 -- Links: los manejan los profesores del club.
 create policy links_select on public.links for select to authenticated
@@ -206,12 +219,15 @@ create policy links_delete on public.links for delete to authenticated
 
 -- Totales por semana (lunes a domingo) de las cargas de un club.
 -- Un nadador ve los totales de su club sin acceder al detalle diario de otras fichas.
+-- Incluye el nombre de la ficha, porque una ficha que salió del club ya no se puede leer en `fichas`.
 -- La vista corre con permisos de su dueño; el filtro reemplaza a RLS.
 create view public.totales_semanales as
-  select club_id, ficha_id, date_trunc('week', fecha)::date as semana, sum(metros)::integer as metros
-  from public.cargas
-  where club_id = public.mi_club() or public.es_profesor(club_id)
-  group by club_id, ficha_id, date_trunc('week', fecha);
+  select c.club_id, c.ficha_id, f.nombre, date_trunc('week', c.fecha)::date as semana,
+    sum(c.metros)::integer as metros
+  from public.cargas c
+  join public.fichas f on f.id = c.ficha_id
+  where c.club_id = public.mi_club() or public.es_profesor(c.club_id)
+  group by c.club_id, c.ficha_id, f.nombre, date_trunc('week', c.fecha);
 
 revoke all on public.totales_semanales from anon, authenticated;
 grant select on public.totales_semanales to authenticated;

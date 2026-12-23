@@ -44,7 +44,7 @@ npm run db:start   # si no está corriendo
 npm test
 ```
 
-Las pruebas consultan la base local directamente y verifican los permisos con las personas de ejemplo. Si modificaste los datos de ejemplo a mano, corré antes `npm run db:reset`.
+Las pruebas consultan la base local directamente y verifican los permisos con las personas de ejemplo. Dejan los datos de ejemplo como estaban, así que se pueden repetir sin reiniciar la base. Si modificaste los datos de ejemplo a mano, corré antes `npm run db:reset`.
 
 ## Publicar
 
@@ -113,4 +113,16 @@ Términos del modelo de datos:
 - Club (`clubes`): agrupa fichas. Tiene un administrador (`admin_id`) y profesores (`profesores`). El administrador también es profesor.
 - Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento.
 - Link (`links`): invitación a un club, o vinculación de una ficha sin cuenta con una cuenta.
-- `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club. Es lo que un nadador puede leer de las demás fichas de su club.
+- `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club, con el nombre de la ficha.
+
+Permisos:
+
+- Sin sesión, nadie lee ni escribe nada.
+- Cada persona lee y modifica todas las cargas de su ficha, también las de clubes anteriores.
+- Un profesor lee, crea, modifica y borra las cargas de las fichas que hoy pertenecen a su club. Esto incluye las cargas personales y las de clubes anteriores de esas fichas. Cuando una ficha sale del club, el profesor pierde el acceso a todas sus cargas.
+- El club guardado en una carga no cambia y no da acceso al detalle. Solo define en qué `totales_semanales` entra la carga.
+- Un nadador no lee el detalle diario de otra ficha. De su club lee `totales_semanales`, que conserva los totales y el nombre de las fichas que ya salieron.
+- Los miembros de un club leen las fichas que hoy pertenecen al club. Un profesor crea fichas sin cuenta en su club.
+- Solo el administrador nombra o quita profesores y edita el club. Nadie puede cambiar el administrador desde la app.
+- Una persona crea un club solo si su ficha no pertenece a ninguno. Al crearlo, su ficha queda en ese club.
+- La app no puede cambiar el club de una ficha. Ese cambio se hace con funciones de la base de datos, que todavía no existen.

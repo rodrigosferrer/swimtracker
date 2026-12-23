@@ -9,6 +9,8 @@ type Sesion = {
   sesion: Session | null | undefined
   // Ficha de la cuenta que inició sesión.
   ficha: Ficha | null
+  // La última lectura de la ficha falló.
+  errorDeFicha: boolean
   recargarFicha: () => Promise<void>
 }
 
@@ -17,6 +19,7 @@ const Contexto = createContext<Sesion | null>(null)
 export function ProveedorDeSesion({ children }: { children: ReactNode }) {
   const [sesion, setSesion] = useState<Session | null | undefined>(undefined)
   const [ficha, setFicha] = useState<Ficha | null>(null)
+  const [errorDeFicha, setErrorDeFicha] = useState(false)
   const cuentaId = sesion?.user.id
 
   useEffect(() => {
@@ -25,12 +28,14 @@ export function ProveedorDeSesion({ children }: { children: ReactNode }) {
   }, [])
 
   async function recargarFicha() {
+    setErrorDeFicha(false)
     if (!cuentaId) return setFicha(null)
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('fichas')
       .select('id, nombre, club_id')
       .eq('cuenta_id', cuentaId)
       .single()
+    if (error) return setErrorDeFicha(true)
     setFicha(data)
   }
 
@@ -38,7 +43,7 @@ export function ProveedorDeSesion({ children }: { children: ReactNode }) {
     recargarFicha()
   }, [cuentaId])
 
-  return <Contexto.Provider value={{ sesion, ficha, recargarFicha }}>{children}</Contexto.Provider>
+  return <Contexto.Provider value={{ sesion, ficha, errorDeFicha, recargarFicha }}>{children}</Contexto.Provider>
 }
 
 export function useSesion() {
