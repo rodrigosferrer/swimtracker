@@ -1,0 +1,57 @@
+-- Datos de ejemplo. Solo se cargan en local, con `supabase db reset`.
+-- Todas las cuentas de ejemplo usan la contraseña 'swimtracker'.
+
+-- Cuentas. El trigger crea la ficha de cada una.
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change, email_change_token_new
+)
+select
+  '00000000-0000-0000-0000-000000000000', p.id, 'authenticated', 'authenticated', p.email,
+  extensions.crypt('swimtracker', extensions.gen_salt('bf')), now(),
+  '{"provider":"email","providers":["email"]}', jsonb_build_object('full_name', p.nombre),
+  now(), now(), '', '', '', ''
+from (values
+  ('a0000000-0000-0000-0000-000000000001'::uuid, 'ana@ejemplo.test', 'Ana Admin'),
+  ('a0000000-0000-0000-0000-000000000002'::uuid, 'pablo@ejemplo.test', 'Pablo Profesor'),
+  ('a0000000-0000-0000-0000-000000000003'::uuid, 'nico@ejemplo.test', 'Nico Nadador'),
+  ('a0000000-0000-0000-0000-000000000004'::uuid, 'bruno@ejemplo.test', 'Bruno Admin'),
+  ('a0000000-0000-0000-0000-000000000005'::uuid, 'carla@ejemplo.test', 'Carla Nadadora'),
+  ('a0000000-0000-0000-0000-000000000006'::uuid, 'lucia@ejemplo.test', 'Lucía Sin Club')
+) as p (id, email, nombre);
+
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
+select gen_random_uuid(), id, id::text, 'email',
+  jsonb_build_object('sub', id::text, 'email', email), now(), now()
+from auth.users;
+
+-- Clubes. El trigger suma a cada administrador a su club.
+insert into public.clubes (id, nombre, zona_horaria, admin_id) values
+  ('c0000000-0000-0000-0000-000000000001', 'Delfines', 'America/Argentina/Buenos_Aires', 'a0000000-0000-0000-0000-000000000001'),
+  ('c0000000-0000-0000-0000-000000000002', 'Tiburones', 'America/Montevideo', 'a0000000-0000-0000-0000-000000000004');
+
+-- Delfines: Ana (administradora), Pablo (profesor) y Nico. Tiburones: Bruno (administrador) y Carla.
+update public.fichas set club_id = 'c0000000-0000-0000-0000-000000000001'
+where cuenta_id in ('a0000000-0000-0000-0000-000000000002', 'a0000000-0000-0000-0000-000000000003');
+update public.fichas set club_id = 'c0000000-0000-0000-0000-000000000002'
+where cuenta_id = 'a0000000-0000-0000-0000-000000000005';
+
+insert into public.profesores (club_id, cuenta_id) values
+  ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002');
+
+-- Nadadores sin cuenta.
+insert into public.fichas (id, nombre, club_id) values
+  ('f0000000-0000-0000-0000-000000000001', 'Sofía Sin Cuenta', 'c0000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000002', 'Tomás Sin Cuenta', 'c0000000-0000-0000-0000-000000000001'),
+  ('f0000000-0000-0000-0000-000000000003', 'Diego Sin Cuenta', 'c0000000-0000-0000-0000-000000000002');
+
+-- Cargas de las últimas nueve semanas: unos tres días por semana por ficha.
+-- Las fichas con cuenta cargan lo suyo. A las fichas sin cuenta les carga el administrador del club.
+insert into public.cargas (ficha_id, fecha, metros, creado_por)
+select f.id, d::date, 500 + abs(hashtext(f.id::text || d::text)) % 30 * 100,
+  coalesce(f.cuenta_id, c.admin_id)
+from public.fichas f
+left join public.clubes c on c.id = f.club_id
+cross join generate_series(current_date - 62, current_date, interval '1 day') as d
+where abs(hashtext(d::text || f.id::text)) % 7 < 3;

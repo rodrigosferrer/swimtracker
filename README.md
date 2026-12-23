@@ -1,1 +1,116 @@
-# swimtracker
+# SwimTracker
+
+App web para que cada nadador registre los metros que nada por fecha, con clubes, profesores y ranking semanal.
+
+La web es una app de React (Vite) que se publica en Vercel. Los datos y el login viven en Supabase.
+
+## Correr en local
+
+Necesitás Node 22 o superior y Docker en ejecución. (Probado con Node 26.)
+
+```sh
+npm install
+npm run db:start   # levanta Supabase local, crea las tablas y carga los datos de ejemplo
+npm run dev        # abre la app en http://localhost:5173
+```
+
+La primera vez, `npm run db:start` descarga las imágenes de Supabase y tarda unos minutos.
+
+La pantalla de login muestra un botón por cada persona de ejemplo. Ese acceso solo existe en local: no necesita la credencial de Google y no forma parte de la versión publicada. El botón "Entrar con Google" no funciona en local.
+
+Datos de ejemplo (`supabase/seed.sql`):
+
+| Persona | Club | Rol |
+| --- | --- | --- |
+| Ana | Delfines | Administradora |
+| Pablo | Delfines | Profesor |
+| Nico | Delfines | Nadador |
+| Sofía, Tomás | Delfines | Nadadores sin cuenta |
+| Bruno | Tiburones | Administrador |
+| Carla | Tiburones | Nadadora |
+| Diego | Tiburones | Nadador sin cuenta |
+| Lucía | Sin club | Nadadora |
+
+Cada ficha tiene cargas de las últimas nueve semanas.
+
+- `npm run db:reset` borra la base local y vuelve a cargar los datos de ejemplo.
+- `npm run db:stop` apaga Supabase local.
+- Supabase Studio queda en http://127.0.0.1:54323 para mirar las tablas.
+
+## Pruebas
+
+```sh
+npm run db:start   # si no está corriendo
+npm test
+```
+
+Las pruebas consultan la base local directamente y verifican los permisos con las personas de ejemplo. Si modificaste los datos de ejemplo a mano, corré antes `npm run db:reset`.
+
+## Publicar
+
+La persona dueña del proyecto crea tres cosas, todas gratuitas:
+
+1. Un proyecto de Supabase.
+2. Una credencial de Google (cliente OAuth).
+3. Un proyecto de Vercel.
+
+### 1. Proyecto de Supabase
+
+1. Creá un proyecto en https://supabase.com/dashboard.
+2. Anotá el identificador del proyecto (`<ref>`), la URL (`https://<ref>.supabase.co`) y la clave pública (`anon` o `publishable`). Están en la configuración de API del proyecto.
+3. Creá las tablas y los permisos desde este repositorio:
+
+   ```sh
+   npx supabase login
+   npx supabase link --project-ref <ref>
+   npx supabase db push
+   ```
+
+   `db push` no carga los datos de ejemplo.
+
+### 2. Credencial de Google
+
+1. En https://console.cloud.google.com, creá un proyecto y configurá la pantalla de consentimiento de OAuth.
+2. Creá un "ID de cliente de OAuth" de tipo "Aplicación web".
+3. En "URI de redireccionamiento autorizados", agregá `https://<ref>.supabase.co/auth/v1/callback`.
+4. Copiá el ID de cliente y el secreto.
+5. En Supabase, en Authentication → Sign In / Providers, activá Google y pegá el ID de cliente y el secreto.
+6. En la misma pantalla, desactivá el proveedor Email. Así la versión publicada solo acepta el login con Google.
+
+### 3. Proyecto de Vercel
+
+1. En https://vercel.com, importá este repositorio. Vercel detecta Vite y no hace falta cambiar la configuración de build.
+2. Antes de publicar, cargá dos variables de entorno:
+   - `VITE_SUPABASE_URL`: la URL del proyecto de Supabase.
+   - `VITE_SUPABASE_ANON_KEY`: la clave pública del proyecto de Supabase.
+3. Publicá y anotá la dirección de la app (por ejemplo `https://swimtracker.vercel.app`).
+4. En Supabase, en Authentication → URL Configuration:
+   - En "Site URL", poné la dirección de la app.
+   - En "Redirect URLs", agregá la dirección de la app seguida de `/login`.
+
+Después de esto, "Entrar con Google" funciona en la dirección publicada.
+
+Para publicar cambios posteriores: cada push a la rama principal publica la web en Vercel. Si el cambio agrega migraciones en `supabase/migrations/`, corré también `npx supabase db push`.
+
+### Límites del plan gratuito de Supabase
+
+- 500 MB de base de datos por proyecto.
+- Supabase pausa el proyecto tras 1 semana sin actividad. Se reactiva desde su panel.
+
+## Cómo está armado
+
+- `supabase/migrations/`: tablas y permisos. La base de datos aplica los permisos, no la app.
+- `supabase/seed.sql`: datos de ejemplo para local.
+- `src/secciones/`: un archivo por sección (Club, Cargar metros, Ranking, Mi evolución). Cada sección se completa en su archivo.
+- `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
+- `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
+- `tests/permisos.test.ts`: pruebas de permisos.
+
+Términos del modelo de datos:
+
+- Cuenta: el acceso de una persona a la app (`auth.users`).
+- Ficha (`fichas`): el registro de una persona como nadador. Puede existir sin cuenta. Una cuenta tiene una sola ficha.
+- Club (`clubes`): agrupa fichas. Tiene un administrador (`admin_id`) y profesores (`profesores`). El administrador también es profesor.
+- Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento.
+- Link (`links`): invitación a un club, o vinculación de una ficha sin cuenta con una cuenta.
+- `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club. Es lo que un nadador puede leer de las demás fichas de su club.

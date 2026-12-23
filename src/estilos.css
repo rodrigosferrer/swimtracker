@@ -1,0 +1,132 @@
+:root {
+  --azul: #0b6fb8;
+  --fondo: #f4f8fb;
+  --borde: #d5dfe7;
+  --texto: #14222e;
+  --tenue: #5b6b78;
+  --rojo: #b3261e;
+  font-family: system-ui, sans-serif;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 5.5rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+/* Barra de secciones, fija abajo para usar con el pulgar. */
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: white;
+  border-top: 1px solid var(--borde);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+nav a {
+  flex: 1;
+  padding: 1rem 0.25rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--tenue);
+  text-decoration: none;
+}
+
+nav a.active {
+  color: var(--azul);
+  font-weight: 600;
+}
+
+.boton {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--azul);
+  border-radius: 0.5rem;
+  background: var(--azul);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.boton.secundario {
+  background: white;
+  color: var(--azul);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+}
+
+.campo {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+  color: var(--tenue);
+}
+
+.campo input {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+}
+
+.tabla th,
+.tabla td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.error {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #fdecea;
+  color: var(--rojo);
+}
+
+.vacio {
+  padding: 2rem 1rem;
+  border: 1px dashed var(--borde);
+  border-radius: 0.5rem;
+  text-align: center;
+  color: var(--tenue);
+}
+
+.pila {
+  display: grid;
+  gap: 0.75rem;
+}
