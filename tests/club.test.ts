@@ -2,11 +2,11 @@
 // Cada prueba crea sus propias cuentas y su propio club, y los borra al terminar.
 import { createClient } from '@supabase/supabase-js'
 import { afterEach, expect, test } from 'vitest'
+import { HOY } from './ayuda'
 
 const DELFINES = 'c0000000-0000-0000-0000-000000000001'
 const TIBURONES = 'c0000000-0000-0000-0000-000000000002'
 const CUENTA_LUCIA = 'a0000000-0000-0000-0000-000000000006'
-const HOY = new Date().toISOString().slice(0, 10)
 
 type Db = ReturnType<typeof cliente>
 
