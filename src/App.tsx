@@ -6,6 +6,7 @@ import { Avatar, Boton, MensajeError } from './ui'
 import Login from './Login'
 import Perfil from './Perfil'
 import AbrirLink from './AbrirLink'
+import Bienvenida from './Bienvenida'
 import Inicio from './secciones/Inicio'
 import Club from './secciones/Club'
 import CargarMetros from './secciones/CargarMetros'
@@ -14,8 +15,25 @@ import MiEvolucion from './secciones/MiEvolucion'
 
 // Secciones privadas: sin sesión, manda al login y recuerda la sección pedida.
 function Privado() {
-  const { sesion, ficha, errorDeFicha, recargarFicha } = useSesion()
+  const { sesion, ficha, errorDeFicha, recargarFicha, refrescarFicha } = useSesion()
   const { pathname, search } = useLocation()
+  const sinClub = !!ficha && !ficha.club_id
+
+  // Un profesor puede aceptar el pedido de una persona sin club en cualquier momento.
+  // Sin club, la app lee la ficha otra vez al cambiar de sección y al volver a la ventana.
+  useEffect(() => {
+    if (!sinClub) return
+    refrescarFicha()
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') refrescarFicha()
+    }
+    window.addEventListener('focus', alVolver)
+    document.addEventListener('visibilitychange', alVolver)
+    return () => {
+      window.removeEventListener('focus', alVolver)
+      document.removeEventListener('visibilitychange', alVolver)
+    }
+  }, [sinClub, pathname])
 
   useEffect(() => {
     if (sesion) sessionStorage.removeItem('volver')
@@ -38,6 +56,10 @@ function Privado() {
     )
   }
   if (!ficha) return null
+  // Primer ingreso sin club. Un link de invitación o de vinculación da entrada directa.
+  if (!ficha.club_id && !ficha.bienvenida_cerrada && !/^\/(invitacion|vincular)\//.test(pathname)) {
+    return <Bienvenida />
+  }
 
   return (
     <>

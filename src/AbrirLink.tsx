@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from './supabase'
 import { useSesion } from './sesion'
-import { MensajeError } from './ui'
+import { Boton, MensajeError } from './ui'
+import { ElegirProfesor } from './Pedidos'
 
 // Mensaje para cada resultado de las funciones `unirse_al_club` y `vincular_ficha`.
 const MENSAJES: Record<string, Record<string, string>> = {
@@ -28,15 +29,33 @@ export default function AbrirLink({ funcion }: { funcion: 'unirse_al_club' | 'vi
   const { recargarFicha } = useSesion()
   const navegar = useNavigate()
   const [error, setError] = useState('')
+  const [unido, setUnido] = useState(false)
+  const irAClub = () => navegar('/club', { replace: true })
 
   useEffect(() => {
     supabase.rpc(funcion, { link: token }).then(async ({ data, error }) => {
       if (error) return setError('No se pudo abrir el link. Probá de nuevo.')
       if (data !== 'ok') return setError(MENSAJES[funcion][data])
       await recargarFicha()
-      navegar('/club', { replace: true })
+      setUnido(true)
     })
   }, [funcion, token])
+
+  // El link ya dio entrada al club. Elegir profesor es opcional.
+  if (unido) {
+    return (
+      <div className="pila angosto">
+        <h1>Ya estás en el club</h1>
+        <section className="bloque">
+          <p>Si querés, elegí a tu profesor. Podés elegirlo o cambiarlo después desde Perfil.</p>
+          <ElegirProfesor alElegir={irAClub} />
+        </section>
+        <Boton secundario onClick={irAClub}>
+          Saltear este paso
+        </Boton>
+      </div>
+    )
+  }
 
   return (
     <>

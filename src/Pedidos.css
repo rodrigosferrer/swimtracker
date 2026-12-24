@@ -1,0 +1,49 @@
+/* Estilos propios de la bienvenida y de los pedidos para entrar a un club. */
+
+/* La bienvenida no tiene menú: va centrada. */
+.bienvenida {
+  margin: 0 auto;
+  padding-bottom: var(--e6);
+}
+
+.bienvenida .marca {
+  font-size: 20px;
+}
+
+/* Club para elegir: nombre arriba y profesores abajo. El elegido va con borde azul. */
+.opcion {
+  display: grid;
+  gap: var(--e1);
+  min-height: 44px;
+  padding: var(--e3) var(--e4);
+  border: 2px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.opcion[aria-pressed='true'] {
+  border-color: var(--azul);
+  background: var(--fondo);
+}
+
+/* Pedido pendiente: persona a la izquierda y respuestas a la derecha. Si no entran, las respuestas bajan. */
+.pedido {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e3);
+  padding: var(--e3) 0;
+  border-top: 1px solid var(--borde);
+}
+
+.pedido > span:nth-child(2) {
+  flex: 1 1 160px;
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

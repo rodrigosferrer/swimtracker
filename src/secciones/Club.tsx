@@ -18,6 +18,7 @@ import {
   Minilinea,
   nombrePropio,
 } from '../ui'
+import { MiPedido, PedidosDelClub } from '../Pedidos'
 import { leerNombres } from './nombres'
 import './Club.css'
 
@@ -90,13 +91,9 @@ function CrearClub() {
   return (
     <>
       <h1>Club</h1>
-      <section className="bloque angosto">
-        <h2>Sumate a un club</h2>
-        <p>
-          Todavía no pertenecés a un club. Para sumarte, abrí el link de invitación que comparte su profesor: entrás
-          como nadador.
-        </p>
-      </section>
+      <div className="angosto">
+        <MiPedido conFormulario />
+      </div>
       <form className="bloque" onSubmit={crear}>
         <h2>Creá un club propio</h2>
         <Campo
@@ -166,7 +163,7 @@ function CambiarPileta({
   )
 }
 
-type Miembro = { id: string; nombre: string; cuenta_id: string | null }
+type Miembro = { id: string; nombre: string; cuenta_id: string | null; profesor_id: string | null }
 type Total = { ficha_id: string; semana: string; metros: number }
 
 type Datos = {
@@ -205,7 +202,7 @@ function MiClub({ clubId }: { clubId: string }) {
   async function cargar() {
     const [club, miembros, profesores, links] = await Promise.all([
       supabase.from('clubes').select('nombre, zona_horaria, admin_id, largo_pileta').eq('id', clubId).single(),
-      supabase.from('fichas').select('id, nombre, cuenta_id').eq('club_id', clubId).order('nombre'),
+      supabase.from('fichas').select('id, nombre, cuenta_id, profesor_id').eq('club_id', clubId).order('nombre'),
       supabase.from('profesores').select('cuenta_id').eq('club_id', clubId),
       supabase.from('links').select('token, ficha_id').eq('club_id', clubId),
     ])
@@ -472,6 +469,15 @@ function MiClub({ clubId }: { clubId: string }) {
       )}
 
       {soyProfesor && (
+        <PedidosDelClub
+          clubId={clubId}
+          club={club.nombre}
+          sinCuenta={miembros.filter((miembro) => !miembro.cuenta_id)}
+          alResponder={cargar}
+        />
+      )}
+
+      {soyProfesor && (
         <div className="fila" role="tablist" aria-label="Partes de Club">
           {PARTES.map((nombre, i) => (
             <button
@@ -506,12 +512,16 @@ function MiClub({ clubId }: { clubId: string }) {
                 8,
               )
               const lista = acciones(miembro)
+              const suProfesor = miembros.find((otro) => otro.cuenta_id && otro.cuenta_id === miembro.profesor_id)
               return (
                 <div key={miembro.id} className={soyYo ? 'persona yo' : 'persona'}>
                   <Avatar nombre={miembro.nombre} yo={soyYo} />
                   <span>
                     <strong>{soyYo ? nombrePropio(miembro.nombre) : miembro.nombre}</strong>
-                    <small>{rolDe(miembro)}</small>
+                    <small>
+                      {rolDe(miembro)}
+                      {suProfesor && ` · Su profesor: ${suProfesor.nombre}`}
+                    </small>
                   </span>
                   <Minilinea
                     valores={semanas}

@@ -27,9 +27,10 @@ Datos de ejemplo (`supabase/seed.sql`):
 | Nico | Delfines | Nadador |
 | Sofía, Tomás | Delfines | Nadadores sin cuenta |
 | Bruno | Tiburones | Administrador |
-| Carla | Tiburones | Nadadora |
+| Carla | Tiburones | Nadadora, con Bruno como profesor elegido |
 | Diego | Tiburones | Nadador sin cuenta |
-| Lucía | Sin club | Nadadora |
+| Lucía | Sin club | Nadadora. Al entrar ve la bienvenida |
+| Marcos | Sin club | Nadador, con un pedido pendiente en Delfines con Pablo como profesor |
 
 Cada ficha tiene cargas de las últimas nueve semanas, con duraciones distintas, en pileta y en aguas abiertas. Delfines tiene pileta de 25 metros y Tiburones de 50. Cada ficha tiene un día con dos cargas. Las cargas de las primeras tres semanas no tienen duración ni lugar.
 
@@ -100,10 +101,10 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 ## Cómo está armado
 
 - `supabase/`: la base de datos. `migrations/` tiene las tablas y los permisos. `seed.sql` tiene los datos de ejemplo para local. La base de datos aplica los permisos, no la app.
-- `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
+- `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar, Bienvenida y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
 - `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
 - `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
-- `docs/capturas/`: capturas de Inicio, Entrar, Perfil, Ranking (semana en curso y cerrada) y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho.
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil, Ranking (semana en curso y cerrada) y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho. También de la bienvenida (`bienvenida`), de los pedidos que ve un profesor (`club-pedidos`) y del pedido pendiente que ve la persona (`inicio-pedido-pendiente` y `club-pedido-pendiente`).
 
 Estilos y piezas comunes:
 
@@ -114,6 +115,8 @@ Estilos y piezas comunes:
 - `src/progreso.ts` calcula la racha y los logros a partir de las cargas.
 - `src/cargas.ts` tiene las reglas de una carga (metros, fecha, duración y largo de pileta) que la app valida antes de guardar, y los cálculos del ritmo y de los largos.
 - `src/equipo.ts` suma los metros de un grupo de fichas por semana. Club lo usa para el gráfico del equipo (9 semanas, con la semana en curso al final) y para la minilínea de cada integrante (8 semanas cerradas).
+- `src/Bienvenida.tsx` es la pantalla del primer ingreso. La app la muestra antes que Inicio a quien no tiene club y no la cerró.
+- `src/Pedidos.tsx` tiene las piezas de los pedidos: pedir la entrada a un club, ver el pedido propio, responder los pedidos del club y elegir profesor.
 - `src/leerTodo.ts` lee una consulta completa. Una consulta sola devuelve 1.000 filas como máximo.
 
 Términos del modelo de datos:
@@ -124,6 +127,10 @@ Términos del modelo de datos:
 - Carga (`cargas`): metros nadados por una ficha en una fecha. Guarda quién la hizo y el club que la ficha tenía en ese momento. También guarda la duración en minutos (`minutos`, de 1 a 1.440), el lugar (`lugar`: `pileta` o `aguas_abiertas`) y, en pileta, el largo de la pileta (`largo_pileta`). Una carga nueva que no los indica queda con 60 minutos, en pileta y con el largo de la pileta del club, o 25 metros sin club. Las cargas anteriores a estos datos no tienen duración ni lugar.
 - Ritmo: minutos y segundos cada 100 metros. El ritmo promedio de varias cargas es el tiempo total dividido por los metros totales, sin contar las cargas sin duración.
 - Link (`links`): invitación a un club, o vinculación de una ficha sin cuenta con una cuenta.
+- Profesor elegido (`fichas.profesor_id`): la cuenta del profesor que eligió un nadador, entre los profesores de su club. Es opcional. Queda vacío si la ficha cambia de club, o si ese profesor sale del club o pierde el rol.
+- `fichas.bienvenida_cerrada`: indica que la persona ya cerró la bienvenida o envió un pedido.
+- `directorio`: una fila por cada profesor de cada club, con el nombre del club y el del profesor.
+- Pedido (`pedidos`): pedido de una ficha sin club para entrar a un club, con el profesor elegido. Está `pendiente` o `rechazado`. Una ficha tiene un solo pedido. `pedidos_con_nombres` lo muestra con los nombres de la persona, del club y del profesor.
 - `totales_semanales`: metros por ficha y por semana (lunes a domingo) de las cargas de un club, con el nombre de la ficha.
 
 Permisos:
@@ -140,5 +147,12 @@ Permisos:
   - `unirse_al_club(link)`: quien abre un link de invitación entra al club como nadador, si no pertenece a otro club.
   - `vincular_ficha(link)`: quien abre un link de vinculación queda con la ficha sin cuenta. Las cargas de su ficha anterior pasan a esa ficha. No funciona si pertenece a otro club.
   - `sacar_del_club(ficha)`: cada persona saca su propia ficha, un profesor saca a un nadador y el administrador saca a un profesor. Quien sale pierde el rol de profesor. Nadie saca al administrador.
+- Toda persona con sesión lee `directorio`. Una persona ajena a un club no lee nada más de ese club.
+- La app no lee ni escribe `pedidos`. Lee `pedidos_con_nombres`: cada persona ve su pedido, y los profesores de un club ven los pedidos pendientes de ese club. Los pedidos cambian con funciones de la base de datos:
+  - `pedir_entrada(club, profesor)`: una persona sin club pide entrar a un club con uno de sus profesores. Un pedido nuevo reemplaza al anterior.
+  - `cancelar_pedido()`: la persona borra su pedido.
+  - `responder_pedido(ficha, aceptar, unir_con)`: un profesor del club acepta o rechaza un pedido pendiente. Al aceptar, la persona entra como nadador con el profesor elegido, y sus cargas personales hechas desde el pedido pasan a sumar en el club. Con `unir_con`, la persona queda con esa ficha sin cuenta del club, que recibe sus cargas.
+  - `elegir_profesor(profesor)`: un miembro elige a otro miembro que sea profesor de su club.
+- Cuando una ficha cambia de club, la base de datos borra su pedido.
 - Solo un miembro con cuenta del club recibe el rol de profesor.
 - Hay un solo link de invitación por club y un solo link de vinculación por ficha.
