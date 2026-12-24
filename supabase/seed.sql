@@ -18,7 +18,8 @@ from (values
   ('a0000000-0000-0000-0000-000000000003'::uuid, 'nico@ejemplo.test', 'Nico Nadador'),
   ('a0000000-0000-0000-0000-000000000004'::uuid, 'bruno@ejemplo.test', 'Bruno Admin'),
   ('a0000000-0000-0000-0000-000000000005'::uuid, 'carla@ejemplo.test', 'Carla Nadadora'),
-  ('a0000000-0000-0000-0000-000000000006'::uuid, 'lucia@ejemplo.test', 'Lucía Sin Club')
+  ('a0000000-0000-0000-0000-000000000006'::uuid, 'lucia@ejemplo.test', 'Lucía Sin Club'),
+  ('a0000000-0000-0000-0000-000000000007'::uuid, 'marcos@ejemplo.test', 'Marcos Pendiente')
 ) as p (id, email, nombre);
 
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, created_at, updated_at)
@@ -40,6 +41,19 @@ where cuenta_id = 'a0000000-0000-0000-0000-000000000005';
 
 insert into public.profesores (club_id, cuenta_id) values
   ('c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002');
+
+-- Carla eligió a Bruno como profesor. Nico no eligió profesor.
+update public.fichas set profesor_id = 'a0000000-0000-0000-0000-000000000004'
+where cuenta_id = 'a0000000-0000-0000-0000-000000000005';
+
+-- Marcos pidió entrar a Delfines hace tres días, con Pablo como profesor. El pedido sigue pendiente.
+-- Lucía no tiene club ni pedido: ve la bienvenida.
+insert into public.pedidos (ficha_id, club_id, profesor_id, created_at)
+select id, 'c0000000-0000-0000-0000-000000000001', 'a0000000-0000-0000-0000-000000000002',
+  now() - interval '3 days'
+from public.fichas where cuenta_id = 'a0000000-0000-0000-0000-000000000007';
+update public.fichas set bienvenida_cerrada = true
+where cuenta_id = 'a0000000-0000-0000-0000-000000000007';
 
 -- Nadadores sin cuenta.
 insert into public.fichas (id, nombre, club_id) values

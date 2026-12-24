@@ -420,6 +420,26 @@ input[aria-invalid='true'] {
   gap: var(--e2);
 }
 
+/* Pestañas y opciones para elegir una: la elegida va en azul. */
+.chip {
+  min-height: 44px;
+  padding: 0 var(--e4);
+  border: 1px solid var(--borde);
+  border-radius: var(--e5);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chip[aria-selected='true'],
+.chip[aria-pressed='true'] {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: white;
+}
+
 /* Gráfico de barras. Sobre un bloque destacado cambia solo los colores de apoyo. */
 .barras {
   --detras: var(--turquesa-suave);

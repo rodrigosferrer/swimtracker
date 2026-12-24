@@ -2,11 +2,11 @@
 // Cada prueba crea sus propias cuentas y su propio club, y los borra al terminar.
 import { createClient } from '@supabase/supabase-js'
 import { afterEach, expect, test } from 'vitest'
+import { HOY } from './ayuda'
 
 const DELFINES = 'c0000000-0000-0000-0000-000000000001'
 const TIBURONES = 'c0000000-0000-0000-0000-000000000002'
 const CUENTA_LUCIA = 'a0000000-0000-0000-0000-000000000006'
-const HOY = new Date().toISOString().slice(0, 10)
 
 type Db = ReturnType<typeof cliente>
 
@@ -118,6 +118,20 @@ test('una persona sin club crea un club y queda como administrador y profesor', 
   const [fila] = await filas(admin.from('clubes').select().eq('id', club))
   expect(fila).toMatchObject({ admin_id: await cuentaDe(admin), zona_horaria: 'America/Montevideo' })
   expect(await esProfesor(admin, club)).toBe(true)
+})
+
+test('quien crea un club elige el largo de la pileta, y todos los integrantes lo leen', async () => {
+  const admin = await nueva('Admin')
+  const [club] = await filas(
+    admin.from('clubes').insert({ nombre: 'Club de 50', zona_horaria: 'UTC', largo_pileta: 50 }).select(),
+  )
+  creado.clubes.push(club.id)
+  const nadador = await miembro('Nadador', await crearLink(admin, club.id))
+  for (const db of [admin, nadador]) {
+    expect(await filas(db.from('clubes').select('largo_pileta').eq('id', club.id))).toEqual([{ largo_pileta: 50 }])
+  }
+  // Un nadador no cambia el largo de la pileta.
+  expect(await filas(nadador.from('clubes').update({ largo_pileta: 25 }).eq('id', club.id).select())).toEqual([])
 })
 
 test('una persona con club no crea otro club', async () => {

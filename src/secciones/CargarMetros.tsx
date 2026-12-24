@@ -405,7 +405,8 @@ async function semanaDespuesDe(
 
 // Carga de la propia ficha y lista de sus cargas.
 function MisMetros({ clubes, fichas }: Datos) {
-  const ficha = useSesion().ficha!
+  const sesion = useSesion()
+  const ficha = sesion.ficha!
   const club = clubes.find((club) => club.id === ficha.club_id)
   const hoy = hoyEn(club?.zona_horaria)
   const ayer = sumarDias(hoy, -1)
@@ -439,15 +440,17 @@ function MisMetros({ clubes, fichas }: Datos) {
   async function guardar(evento: FormEvent) {
     evento.preventDefault()
     setGuardando(true)
+    // Sin club, la ficha pudo cambiar: un profesor pudo aceptar el pedido y unirla con otra ficha.
+    const actual = ficha.club_id ? ficha : (await sesion.refrescarFicha())!
     const { error } = await supabase
       .from('cargas')
-      .insert({ ficha_id: ficha.id, fecha, metros: Number(metros), ...columnasDe(detalle) })
+      .insert({ ficha_id: actual.id, fecha, metros: Number(metros), ...columnasDe(detalle) })
     if (error) {
       setGuardando(false)
       return setError(mensajeDeError(error))
     }
     setError('')
-    const semana = await semanaDespuesDe(ficha, fecha, Number(metros))
+    const semana = await semanaDespuesDe(actual, fecha, Number(metros))
     setGuardando(false)
     setGuardada({
       fecha,
