@@ -1,6 +1,6 @@
 // Pruebas del ranking semanal contra la base local con los datos de supabase/seed.sql.
 import { describe, expect, test } from 'vitest'
-import { conCambios, conPosiciones, rankingDe, semanaEnCurso } from '../src/semana'
+import { conCambios, conPosiciones, ochoSemanasCerradas, rankingDe, semanaEnCurso, vieneBajando } from '../src/semana'
 import { DELFINES, SOFIA, TIBURONES, TOMAS, cliente, entrar, filas } from './ayuda'
 
 const CUENTA_PABLO = 'a0000000-0000-0000-0000-000000000002'
@@ -199,4 +199,43 @@ describe('ranking semanal', () => {
       expect((await filas(bruno.from('totales_semanales').select().eq('club_id', TIBURONES))).length).toBeGreaterThan(0)
     },
   )
+})
+
+describe('aviso de quien viene bajando', () => {
+  // Las 4 semanas anteriores suman 8.000 metros.
+  const ANTERIORES = [2000, 2000, 2000, 2000]
+
+  test('aparece con una baja de 25%', () => {
+    expect(vieneBajando([...ANTERIORES, 1500, 1500, 1500, 1500])).toBe(true)
+    expect(vieneBajando([...ANTERIORES, 6000, 0, 0, 0])).toBe(true)
+  })
+
+  test('aparece con una baja mayor, también sin cargas en las últimas 4 semanas', () => {
+    expect(vieneBajando([...ANTERIORES, 1000, 0, 1000, 0])).toBe(true)
+    expect(vieneBajando([...ANTERIORES, 0, 0, 0, 0])).toBe(true)
+  })
+
+  test('no aparece con una baja menor que 25%, sin cambio ni con una suba', () => {
+    expect(vieneBajando([...ANTERIORES, 1500, 1500, 1500, 1501])).toBe(false)
+    expect(vieneBajando([...ANTERIORES, ...ANTERIORES])).toBe(false)
+    expect(vieneBajando([...ANTERIORES, 3000, 3000, 3000, 3000])).toBe(false)
+  })
+
+  test('no aparece sin metros en las 4 semanas anteriores', () => {
+    expect(vieneBajando([0, 0, 0, 0, 0, 0, 0, 0])).toBe(false)
+    expect(vieneBajando([0, 0, 0, 0, 2000, 0, 0, 0])).toBe(false)
+  })
+
+  test('las 8 semanas son las cerradas: la semana en curso no cuenta y una semana sin cargas vale cero', () => {
+    const totales = [
+      { semana: '2026-10-19', metros: 900 }, // 9 semanas antes: queda afuera
+      { semana: '2026-10-26', metros: 4000 },
+      { semana: '2026-11-16', metros: 4000 },
+      { semana: '2026-12-14', metros: 6000 },
+      { semana: '2026-12-21', metros: 700 }, // semana en curso: queda afuera
+    ]
+    const ocho = ochoSemanasCerradas(totales, '2026-12-21')
+    expect(ocho).toEqual([4000, 0, 0, 4000, 0, 0, 0, 6000])
+    expect(vieneBajando(ocho)).toBe(true)
+  })
 })

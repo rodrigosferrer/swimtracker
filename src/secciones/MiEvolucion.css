@@ -1,95 +1,296 @@
 /* Estilos propios de Mi evolución. */
-.periodos {
+.evolucion {
+  display: grid;
+  gap: var(--e4);
+  /* Sin esto, una columna crece con su contenido y la página se desplaza de costado. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Título y selector de nadador. Dejan lugar para el avatar, que va arriba a la derecha. */
+.evolucion .arriba {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e2) var(--e3);
+  margin-right: 56px;
+}
+
+.evolucion .arriba h1 {
+  margin-right: 0;
+}
+
+.evolucion select {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--e3);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: var(--t3);
+}
+
+.evolucion .cifras {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--e2);
 }
 
-.periodos .boton {
-  flex: 1;
-}
-
-.grafico {
-  --promedio: var(--azul);
-  max-width: 720px;
-  padding: var(--e4);
-  border-radius: var(--radio-bloque);
-  background: var(--superficie);
-}
-
-.grafico .detalle {
+.evolucion .cifras div {
   display: grid;
   gap: var(--e1);
-  margin: 0 0 var(--e3);
+  align-content: start;
 }
 
-.grafico .detalle span {
+.evolucion .cifras .num {
+  font-size: clamp(20px, 6vw, 30px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.evolucion .entre {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  white-space: pre-wrap;
+  justify-content: space-between;
+  gap: var(--e2) var(--e3);
+}
+
+/* Período elegido: relleno. Los demás: solo borde. */
+.evolucion .periodo {
+  min-height: 44px;
+  padding: 0 var(--e4);
+  border: 2px solid var(--borde);
+  border-radius: 22px;
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.evolucion .periodo[aria-pressed='true'] {
+  border-color: var(--azul);
+  background: var(--azul);
+  color: white;
+}
+
+.evolucion .sin-ritmo {
   color: var(--tenue);
 }
 
-.grafico .detalle b {
-  color: var(--texto);
-}
-
-/* Claves de la leyenda: un rectángulo para las barras y un trazo para la línea. */
-.clave-barra {
-  width: 10px;
-  height: 14px;
-  background: var(--coral);
-}
-
-.clave-linea {
-  width: 18px;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--promedio);
-}
-
-.grafico svg {
+.evolucion .grafico svg,
+.evolucion .calendario {
   display: block;
-  width: 100%;
   /* El dedo recorre los días en horizontal. El desplazamiento vertical sigue siendo de la página. */
   touch-action: pan-y;
+}
+
+.evolucion .grafico svg {
+  width: 100%;
+  /* Un punto sobre el borde derecho se dibuja entero. */
+  overflow: visible;
+}
+
+.evolucion svg[role='img'] {
   cursor: crosshair;
 }
 
-.grafico text {
-  font-size: 10px;
+.evolucion svg text {
+  font-size: var(--t1);
   fill: var(--tenue);
 }
 
-.grafico .guia {
+.evolucion svg .valor {
+  font-weight: 700;
+  fill: var(--texto);
+}
+
+.evolucion .guia {
   stroke: var(--borde);
   stroke-width: 1;
 }
 
-.grafico .cursor {
-  stroke: var(--tenue);
-  stroke-width: 1;
-}
-
-.grafico .barra {
+.evolucion .barra {
   fill: var(--coral);
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
-.grafico .barra.elegida {
+.evolucion .barra.elegida {
   opacity: 1;
 }
 
-.grafico .promedio {
+.evolucion .promedio {
   fill: none;
-  stroke: var(--promedio);
-  stroke-width: 2;
+  stroke: var(--azul);
+  stroke-width: 3;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
-.grafico .punto {
-  fill: var(--promedio);
+.evolucion .punto {
+  fill: var(--azul);
   stroke: white;
   stroke-width: 2;
+}
+
+/* Ritmo: pileta en turquesa, aguas abiertas en azul profundo. La carga elegida lleva borde. */
+.evolucion .pileta {
+  fill: var(--turquesa);
+}
+
+.evolucion .aguas {
+  fill: var(--azul);
+}
+
+.evolucion .pileta.elegida,
+.evolucion .aguas.elegida {
+  stroke: var(--coral);
+  stroke-width: 3;
+}
+
+.evolucion .semana {
+  fill: var(--coral);
+}
+
+.evolucion .mejor {
+  fill: var(--amarillo);
+}
+
+.evolucion .en-curso {
+  stroke: var(--coral);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.evolucion .semana.en-curso {
+  fill: none;
+}
+
+.evolucion .calendario {
+  width: 100%;
+  max-width: 420px;
+}
+
+.evolucion .nivel0 {
+  fill: var(--nivel-0);
+  background: var(--nivel-0);
+}
+
+.evolucion .nivel1 {
+  fill: var(--nivel-1);
+  background: var(--nivel-1);
+}
+
+.evolucion .nivel2 {
+  fill: var(--turquesa);
+  background: var(--turquesa);
+}
+
+.evolucion .nivel3 {
+  fill: var(--azul);
+  background: var(--azul);
+}
+
+.evolucion rect.elegido {
+  stroke: var(--coral);
+  stroke-width: 2;
+}
+
+.evolucion .leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e2) var(--e4);
+  font-size: var(--t1);
+  color: var(--tenue);
+}
+
+.evolucion .leyenda span {
+  display: flex;
+  align-items: center;
+  gap: var(--e1);
+}
+
+.evolucion .leyenda i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+
+.evolucion .clave-barra {
+  background: var(--coral);
+}
+
+.evolucion .leyenda .clave-linea {
+  height: 4px;
+  width: 16px;
+  background: var(--azul);
+}
+
+.evolucion .leyenda .clave-pileta {
+  border-radius: 50%;
+  background: var(--turquesa);
+}
+
+.evolucion .leyenda .clave-aguas {
+  width: 10px;
+  height: 10px;
+  margin: 0 2px;
+  border-radius: 0;
+  rotate: 45deg;
+  background: var(--azul);
+}
+
+.evolucion .par {
+  display: grid;
+  gap: var(--e4);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.evolucion .logros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--e3);
+}
+
+.evolucion .logro {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  justify-items: start;
+  padding: var(--e4);
+  border-radius: var(--radio-bloque);
+  background: var(--amarillo);
+}
+
+.evolucion .logro .num {
+  font-size: 32px;
+  line-height: 1.1;
+}
+
+.evolucion .logro small {
+  color: inherit;
+}
+
+.evolucion .logro.pendiente {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--borde);
+  color: var(--tenue);
+}
+
+@media (min-width: 900px) {
+  .evolucion {
+    gap: var(--e5);
+  }
+
+  .evolucion .par {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--e5);
+  }
+
+  .evolucion .bloque {
+    padding: var(--e5);
+  }
 }
