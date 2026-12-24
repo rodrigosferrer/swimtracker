@@ -99,15 +99,20 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 
 ## Cómo está armado
 
-- `supabase/migrations/`: tablas y permisos. La base de datos aplica los permisos, no la app.
-- `supabase/seed.sql`: datos de ejemplo para local.
-- `src/secciones/`: un archivo por sección (Club, Cargar metros, Ranking, Mi evolución). Cada sección se completa en su archivo.
-- `src/ui.tsx` y `src/estilos.css`: componentes comunes (`Boton`, `Campo`, `Tabla`, `MensajeError`, `EstadoVacio`).
-- `src/sesion.tsx`: `useSesion()` da la sesión y la ficha de la persona que inició sesión.
-- `src/cargas.ts`: reglas de una carga (metros y fecha) que la app valida antes de guardar.
-- `tests/permisos.test.ts`: pruebas de permisos.
-- `tests/cargas.test.ts`: pruebas de las reglas de las cargas, en la app y en la base.
-- `tests/club.test.ts`: pruebas del club (alta, links, roles y salida de miembros).
+- `supabase/`: la base de datos. `migrations/` tiene las tablas y los permisos. `seed.sql` tiene los datos de ejemplo para local. La base de datos aplica los permisos, no la app.
+- `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
+- `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
+- `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil y Ranking (semana en curso y cerrada) en 360 px y en 1280 px de ancho.
+
+Estilos y piezas comunes:
+
+- `src/estilos.css` define una sola vez los colores, las medidas y las tipografías, como variables de CSS. También define el aspecto de las piezas comunes.
+- Cada pantalla puede tener estilos propios en un archivo `.css` con su mismo nombre, al lado. Ese archivo usa las variables comunes. No define colores ni medidas nuevos.
+- `src/ui.tsx` tiene las piezas comunes: botón, campo, tabla, mensaje de error, estado vacío, avatar, gráfico de barras, minilínea de 8 semanas, menú de acciones y diálogo.
+- `nombrePropio` de `src/ui.tsx` da el nombre de la persona en una lista con otras personas: "Pablo (yo)". Donde ese texto no entra, da "Yo".
+- `src/progreso.ts` calcula la racha y los logros a partir de las cargas.
+- `src/leerTodo.ts` lee una consulta completa. Una consulta sola devuelve 1.000 filas como máximo.
 
 Términos del modelo de datos:
 

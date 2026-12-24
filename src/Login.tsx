@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { supabase } from './supabase'
 import { useSesion } from './sesion'
 import { Boton, MensajeError } from './ui'
+import './Login.css'
 
 // Cuentas de supabase/seed.sql.
 const PERSONAS_DE_EJEMPLO = [
@@ -38,22 +39,36 @@ export default function Login() {
   }
 
   return (
-    <main className="pila">
-      <h1>SwimTracker</h1>
-      <p>Registrá los metros que nadás.</p>
-      {error && <MensajeError>{error}</MensajeError>}
-      <Boton onClick={entrarConGoogle}>Entrar con Google</Boton>
-      {/* Acceso sin Google: solo existe en desarrollo local. */}
-      {import.meta.env.DEV && (
-        <>
-          <p>Entrar como persona de ejemplo:</p>
-          {PERSONAS_DE_EJEMPLO.map(([persona, descripcion]) => (
-            <Boton key={persona} secundario onClick={() => entrarComo(persona)}>
-              {descripcion}
-            </Boton>
-          ))}
-        </>
-      )}
-    </main>
+    <div className="entrar">
+      {/* Una pileta vista desde arriba: seis carriles, cada uno con un nadador que avanza. */}
+      <div className="carriles" aria-hidden="true">
+        {[18, 34, 26, 52, 40, 12].map((avance, i) => (
+          <i key={i} className={i === 3 ? 'yo' : undefined}>
+            <b style={{ width: `${avance}%` }} />
+          </i>
+        ))}
+      </div>
+      <main>
+        <strong className="marca">SwimTracker</strong>
+        <h1>Cada metro cuenta para tu club</h1>
+        <div className="pie">
+          <p>Cargá lo que nadás, mirá cómo mejorás y peleá el primer puesto cada semana.</p>
+          {error && <MensajeError>{error}</MensajeError>}
+          <Boton onClick={entrarConGoogle}>Entrar con Google</Boton>
+          <small>Si tu profesor te pasó un link, abrilo y entrás directo a tu club.</small>
+          {/* Acceso sin Google: solo existe en desarrollo local. */}
+          {import.meta.env.DEV && (
+            <>
+              <p>Entrar como persona de ejemplo:</p>
+              {PERSONAS_DE_EJEMPLO.map(([persona, descripcion]) => (
+                <Boton key={persona} secundario onClick={() => entrarComo(persona)}>
+                  {descripcion}
+                </Boton>
+              ))}
+            </>
+          )}
+        </div>
+      </main>
+    </div>
   )
 }

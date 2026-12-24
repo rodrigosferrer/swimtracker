@@ -1,11 +1,12 @@
 import { useEffect } from 'react'
-import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { ProveedorDeSesion, useSesion } from './sesion'
 import { supabase } from './supabase'
-import { Boton, MensajeError } from './ui'
+import { Avatar, Boton, MensajeError } from './ui'
 import Login from './Login'
 import Perfil from './Perfil'
 import AbrirLink from './AbrirLink'
+import Inicio from './secciones/Inicio'
 import Club from './secciones/Club'
 import CargarMetros from './secciones/CargarMetros'
 import Ranking from './secciones/Ranking'
@@ -40,17 +41,50 @@ function Privado() {
 
   return (
     <>
+      <nav className="menu" aria-label="Secciones">
+        <b>SwimTracker</b>
+        <NavLink to="/" end>
+          <Icono trazo="M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0M4 14l5-4 3 3 5-2M17 5.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3" />
+          Inicio
+        </NavLink>
+        <NavLink to="/ranking">
+          <Icono trazo="M3 20v-6h6v6M9 20V7h6v13M15 20v-9h6v9" />
+          Ranking
+        </NavLink>
+        <NavLink to="/cargar" className="cargar">
+          <Icono trazo="M12 5v14M5 12h14" />
+          Cargar
+        </NavLink>
+        <NavLink to="/evolucion">
+          <Icono trazo="M3 16l5-5 4 3 8-8M16 6h4v4M3 21h18" />
+          Evolución
+        </NavLink>
+        <NavLink to="/club">
+          <Icono trazo="M9 4.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7M2 20c0-3.5 3-6 7-6s7 2.5 7 6M16 5a3.5 3.5 0 0 1 0 7M19 14.5c2 1 3 3 3 5.5" />
+          Club
+        </NavLink>
+      </nav>
       <main>
+        {pathname === '/perfil' ? (
+          <span className="perfil">
+            <Avatar nombre={ficha.nombre} yo />
+          </span>
+        ) : (
+          <Link className="perfil" to="/perfil" aria-label="Tu perfil">
+            <Avatar nombre={ficha.nombre} yo />
+          </Link>
+        )}
         <Outlet />
       </main>
-      <nav>
-        <NavLink to="/club">Club</NavLink>
-        <NavLink to="/cargar">Cargar</NavLink>
-        <NavLink to="/ranking">Ranking</NavLink>
-        <NavLink to="/evolucion">Evolución</NavLink>
-        <NavLink to="/perfil">Perfil</NavLink>
-      </nav>
     </>
+  )
+}
+
+function Icono({ trazo }: { trazo: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d={trazo} />
+    </svg>
   )
 }
 
@@ -61,6 +95,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route element={<Privado />}>
+            <Route path="/" element={<Inicio />} />
             <Route path="/club" element={<Club />} />
             <Route path="/invitacion/:token" element={<AbrirLink funcion="unirse_al_club" />} />
             <Route path="/vincular/:token" element={<AbrirLink funcion="vincular_ficha" />} />
@@ -68,7 +103,7 @@ export default function App() {
             <Route path="/ranking" element={<Ranking />} />
             <Route path="/evolucion" element={<MiEvolucion />} />
             <Route path="/perfil" element={<Perfil />} />
-            <Route path="*" element={<Navigate to="/cargar" replace />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -4,6 +4,7 @@ import { supabase } from '../supabase'
 import { useSesion } from '../sesion'
 import { serieDiaria, type Dia } from '../evolucion'
 import { Boton, EstadoVacio, MensajeError } from '../ui'
+import './MiEvolucion.css'
 
 const PERIODOS = [
   { nombre: '1 mes', dias: 30 },

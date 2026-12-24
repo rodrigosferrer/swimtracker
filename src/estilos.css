@@ -1,11 +1,48 @@
+/* Estilos comunes. Los colores y las medidas se definen solo acá.
+   Los estilos propios de una sección van en un archivo .css junto a ella, que usa estas variables. */
 :root {
-  --azul: #0b6fb8;
-  --fondo: #f4f8fb;
-  --borde: #d5dfe7;
-  --texto: #14222e;
-  --tenue: #5b6b78;
+  --fondo: #e9f4f5;
+  --superficie: #ffffff;
+  --borde: #c9dee3;
+  --texto: #08263a;
+  --tenue: #47616f;
+  /* Coral: quien usa la app y la acción principal. */
+  --coral: #ff5a3c;
+  --sobre-coral: #04384f;
+  --coral-suave: #ffe9e4;
+  /* Turquesa: las demás personas. */
+  --turquesa: #16a5b8;
+  --turquesa-suave: #bfe3e8;
+  /* Azul profundo: bloques destacados y menú. */
+  --azul: #04384f;
+  --azul-claro: #0d506c;
+  --azul-apagado: #2f7089;
+  --sobre-azul: #b9d8e0;
+  /* Amarillo: primer puesto y mejor semana. */
+  --amarillo: #ffcf33;
+  --verde: #0b7a4b;
   --rojo: #b3261e;
-  font-family: system-ui, sans-serif;
+
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 16px;
+  --e5: 24px;
+  --e6: 32px;
+  --radio-control: 6px;
+  --radio-bloque: 14px;
+  --ancho-menu: 216px;
+
+  --t1: 13px;
+  --t2: 15px;
+  --t3: 17px;
+  --t4: 24px;
+  --fuente: 'Avenir Next', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --fuente-numeros: 'Avenir Next Condensed', 'Roboto Condensed', 'Arial Narrow', system-ui, sans-serif;
+
+  font-family: var(--fuente);
+  font-size: var(--t2);
+  line-height: 1.4;
   color: var(--texto);
   background: var(--fondo);
 }
@@ -18,255 +55,511 @@ body {
   margin: 0;
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 1rem 1rem 5.5rem;
+h1,
+h2,
+p {
+  margin: 0;
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: var(--t4);
+  font-weight: 800;
+}
+
+h2 {
+  font-size: var(--t3);
+}
+
+small {
+  font-size: var(--t1);
+  color: var(--tenue);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--turquesa);
+  outline-offset: 2px;
+}
+
+/* Números: condensados, pesados y con ancho fijo por cifra. */
+.num {
+  font-family: var(--fuente-numeros);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.sube {
+  color: var(--verde);
+  font-weight: 600;
+}
+
+.baja {
+  color: var(--rojo);
+  font-weight: 600;
+}
+
+/* Contenido de una sección. En pantallas angostas deja lugar para el menú de abajo. */
+main {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--e4);
+  max-width: 1120px;
+  padding: var(--e4) var(--e4) 104px;
+}
+
+/* El título deja lugar para el avatar, que va arriba a la derecha. */
+.menu + main h1 {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: 56px;
+}
+
+main > .perfil {
+  position: absolute;
+  top: var(--e4);
+  right: var(--e4);
+  border-radius: 50%;
+  text-decoration: none;
+}
+
+.angosto {
+  max-width: 560px;
 }
 
 form {
   display: grid;
-  gap: 1rem;
+  gap: var(--e4);
+  max-width: 560px;
 }
 
-/* Barra de secciones, fija abajo para usar con el pulgar. */
-nav {
+/* Menú de secciones: abajo en pantallas angostas, al costado desde 900 px. */
+.menu {
   position: fixed;
+  z-index: 1;
   bottom: 0;
   left: 0;
   right: 0;
   display: flex;
-  background: white;
-  border-top: 1px solid var(--borde);
-  padding-bottom: env(safe-area-inset-bottom);
+  align-items: center;
+  padding: var(--e1) var(--e1) calc(var(--e1) + env(safe-area-inset-bottom));
+  background: var(--azul);
 }
 
-nav a {
+.menu > b {
+  display: none;
+}
+
+.menu a {
   flex: 1;
-  padding: 1rem 0.25rem;
-  text-align: center;
-  font-size: 0.85rem;
-  color: var(--tenue);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--e2) 0;
+  border-top: 3px solid transparent;
+  font-size: var(--t1);
+  font-weight: 600;
+  color: var(--sobre-azul);
   text-decoration: none;
 }
 
-nav a.active {
+.menu svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu a.active {
+  border-top-color: var(--coral);
+  color: white;
+}
+
+.menu a.cargar {
+  margin: 0 var(--e1);
+  border: 0;
+  border-radius: var(--radio-bloque);
+  background: var(--coral);
+  color: var(--sobre-coral);
+  font-weight: 800;
+}
+
+.menu a.cargar.active {
+  box-shadow: 0 0 0 3px white;
+}
+
+.menu a.cargar svg {
+  stroke-width: 3;
+}
+
+@media (min-width: 900px) {
+  .menu {
+    top: 0;
+    right: auto;
+    width: var(--ancho-menu);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--e2);
+    padding: var(--e5) var(--e3);
+  }
+
+  .menu > b {
+    display: block;
+    order: -2;
+    padding: var(--e2) var(--e3) var(--e4);
+    font-size: 20px;
+    font-weight: 800;
+    color: white;
+  }
+
+  .menu a {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--e3);
+    padding: var(--e3);
+    border: 0;
+    border-radius: var(--radio-control);
+    font-size: var(--t2);
+  }
+
+  .menu a.active {
+    background: var(--azul-claro);
+  }
+
+  .menu a.cargar {
+    order: -1;
+    margin: 0 0 var(--e2);
+    border-radius: var(--radio-control);
+  }
+
+  .menu a.cargar.active {
+    background: var(--coral);
+  }
+
+  .menu + main {
+    margin-left: var(--ancho-menu);
+    padding: var(--e6);
+  }
+
+  main > .perfil {
+    top: var(--e6);
+    right: var(--e6);
+  }
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--turquesa-suave);
   color: var(--azul);
-  font-weight: 600;
+  font-family: var(--fuente-numeros);
+  font-size: var(--t2);
+  font-weight: 800;
+}
+
+.avatar.yo {
+  background: var(--coral);
+  color: var(--sobre-coral);
+}
+
+/* Bloque: superficie blanca con su contenido apilado. `destacado` lo pasa a azul profundo. */
+.bloque {
+  display: grid;
+  align-content: start;
+  gap: var(--e3);
+  padding: var(--e4);
+  border-radius: var(--radio-bloque);
+  background: var(--superficie);
+}
+
+.bloque.destacado {
+  background: var(--azul);
+  color: white;
+}
+
+.bloque.destacado small {
+  color: var(--sobre-azul);
 }
 
 .boton {
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid var(--azul);
-  border-radius: 0.5rem;
-  background: var(--azul);
-  color: white;
-  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--e4);
+  border: 2px solid var(--coral);
+  border-radius: var(--radio-control);
+  background: var(--coral);
+  color: var(--sobre-coral);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
 .boton.secundario {
-  background: white;
-  color: var(--azul);
+  border-color: var(--turquesa);
+  background: transparent;
+  color: inherit;
+}
+
+/* Un botón suelto no se estira más que un formulario. */
+main > .boton,
+.pila > .boton {
+  max-width: 560px;
 }
 
 .boton:disabled {
   opacity: 0.5;
+  cursor: default;
 }
 
 .campo {
   display: grid;
-  gap: 0.25rem;
-  font-size: 0.9rem;
+  gap: var(--e1);
+  font-size: var(--t1);
   color: var(--tenue);
 }
 
 .campo input,
 .campo select,
-.campo textarea {
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
+.campo textarea,
+.tabla input {
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--e3);
   border: 1px solid var(--borde);
-  border-radius: 0.5rem;
-  font-size: 1rem;
-}
-
-.tabla {
-  overflow-x: auto;
-}
-
-.tabla table {
-  width: 100%;
-  border-collapse: collapse;
-  background: white;
-}
-
-.tabla th,
-.tabla td {
-  padding: 0.6rem 0.75rem;
-  border-bottom: 1px solid var(--borde);
-  text-align: left;
-}
-
-.error {
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #fdecea;
-  color: var(--rojo);
-}
-
-.vacio {
-  padding: 2rem 1rem;
-  border: 1px dashed var(--borde);
-  border-radius: 0.5rem;
-  text-align: center;
-  color: var(--tenue);
-}
-
-.pila {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.campo select {
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  border: 1px solid var(--borde);
-  border-radius: 0.5rem;
-  background: white;
-  font-size: 1rem;
-}
-
-/* Mi evolución. */
-.periodos {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.periodos .boton {
-  flex: 1;
-}
-
-.grafico {
-  --promedio: #d9541a;
-  padding: 0.75rem;
-  border: 1px solid var(--borde);
-  border-radius: 0.5rem;
-  background: white;
-}
-
-.grafico .detalle {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0 0 0.75rem;
-}
-
-.grafico .detalle span {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  white-space: pre-wrap;
-  color: var(--tenue);
-}
-
-.grafico .detalle b {
+  border-radius: var(--radio-control);
+  background: var(--superficie);
   color: var(--texto);
+  font: inherit;
+  font-size: var(--t3);
 }
 
-/* Claves de la leyenda: un rectángulo para las barras y un trazo para la línea. */
-.clave-barra {
-  width: 0.6rem;
-  height: 0.9rem;
-  background: var(--azul);
-}
-
-.clave-linea {
-  width: 1.1rem;
-  height: 3px;
-  border-radius: 2px;
-  background: var(--promedio);
-}
-
-.grafico svg {
-  display: block;
-  width: 100%;
-  /* El dedo recorre los días en horizontal. El desplazamiento vertical sigue siendo de la página. */
-  touch-action: pan-y;
-  cursor: crosshair;
-}
-
-.grafico text {
-  font-size: 10px;
-  fill: var(--tenue);
-}
-
-.grafico .guia {
-  stroke: var(--borde);
-  stroke-width: 1;
-}
-
-.grafico .cursor {
-  stroke: var(--tenue);
-  stroke-width: 1;
-}
-
-.grafico .barra {
-  fill: var(--azul);
-  opacity: 0.55;
-}
-
-.grafico .barra.elegida {
-  opacity: 1;
-}
-
-.grafico .promedio {
-  fill: none;
-  stroke: var(--promedio);
-  stroke-width: 2;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-}
-
-.grafico .punto {
-  fill: var(--promedio);
-  stroke: white;
-  stroke-width: 2;
-}
-
-/* Ranking: semana elegida entre los botones de anterior y siguiente. */
-.semanas {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.ganador {
-  margin: 0;
-  padding: 0.75rem;
-  border-radius: 0.5rem;
-  background: #fff4d6;
-  font-weight: 600;
-}
-
-.fila {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
+.campo textarea {
+  padding: var(--e2) var(--e3);
 }
 
 input[aria-invalid='true'] {
   border-color: var(--rojo);
 }
 
-.tabla input {
-  min-height: 2.75rem;
-  max-width: 100%;
-  font-size: 1rem;
+.tabla {
+  overflow-x: auto;
+  border-radius: var(--radio-bloque);
+  background: var(--superficie);
+}
+
+.tabla table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla th,
+.tabla td {
+  padding: var(--e3) var(--e4);
+  border-bottom: 1px solid var(--borde);
+  text-align: left;
+}
+
+.tabla th {
+  font-size: var(--t1);
+  color: var(--tenue);
+}
+
+.tabla tr:last-child td {
+  border-bottom: 0;
+}
+
+.error {
+  padding: var(--e3);
+  border-radius: var(--radio-control);
+  background: #fdecea;
+  color: var(--rojo);
+}
+
+.vacio {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e6) var(--e4);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio-bloque);
+  text-align: center;
+  color: var(--tenue);
+}
+
+.vacio strong {
+  font-size: var(--t3);
+  color: var(--texto);
+}
+
+.pila {
+  display: grid;
+  gap: var(--e3);
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e2);
+}
+
+/* Gráfico de barras. Sobre un bloque destacado cambia solo los colores de apoyo. */
+.barras {
+  --detras: var(--turquesa-suave);
+  --linea: var(--borde);
+  display: flex;
+  font-size: var(--t1);
+  text-align: center;
+  color: var(--tenue);
+}
+
+.bloque.destacado .barras {
+  --detras: var(--azul-apagado);
+  --linea: var(--azul-apagado);
+  color: var(--sobre-azul);
+}
+
+.barras > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.barras strong {
+  font-weight: 800;
+  color: var(--texto);
+}
+
+.bloque.destacado .barras strong {
+  color: white;
+}
+
+/* Las barras ocupan hasta 120 px. Arriba queda lugar para el número. */
+.barras .trazado {
+  position: relative;
+  height: 120px;
+  margin: var(--e5) 0 var(--e2);
+  border-bottom: 1px solid var(--linea);
+}
+
+.barras i {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: min(34px, 56%);
+  margin-left: calc(min(34px, 56%) / -2 + 5px);
+  border-radius: 3px 3px 0 0;
+  background: var(--turquesa);
+}
+
+.barras i.detras {
+  margin-left: calc(min(34px, 56%) / -2 - 5px);
+  background: var(--detras);
+}
+
+.barras i.yo {
+  background: var(--coral);
+}
+
+.barras i.primero {
+  background: var(--amarillo);
+}
+
+.barras i span {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  translate: -50%;
+  padding-bottom: 2px;
+  font-style: normal;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--texto);
+}
+
+.bloque.destacado .barras i span {
+  color: white;
+}
+
+.minilinea polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.minilinea circle {
+  fill: var(--coral);
+}
+
+/* Menú de acciones: la lista se abre debajo del botón. */
+.acciones {
+  position: relative;
+  display: inline-block;
+}
+
+.acciones [role='menu'] {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--e1));
+  right: 0;
+  display: grid;
+  min-width: 180px;
+  padding: var(--e1);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-control);
+  background: var(--superficie);
+  box-shadow: 0 8px 24px rgb(8 38 58 / 0.18);
+}
+
+.acciones [role='menuitem'] {
+  min-height: 44px;
+  padding: 0 var(--e3);
+  border: 0;
+  border-radius: var(--radio-control);
+  background: none;
+  color: var(--texto);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.acciones [role='menuitem']:hover {
+  background: var(--fondo);
+}
+
+.acciones .peligro {
+  color: var(--rojo);
+}
+
+.dialogo {
+  width: min(480px, calc(100vw - var(--e6)));
+  padding: var(--e5);
+  border: 0;
+  border-radius: var(--radio-bloque);
+  background: var(--superficie);
+  color: var(--texto);
+}
+
+.dialogo[open] {
+  display: grid;
+  gap: var(--e4);
+}
+
+.dialogo::backdrop {
+  background: rgb(4 56 79 / 0.6);
 }

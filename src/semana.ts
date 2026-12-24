@@ -10,8 +10,13 @@ export function sumarDias(fecha: string, dias: number) {
 export function semanaEnCurso(zonaHoraria: string, ahora = new Date()) {
   // El formato 'en-CA' da AAAA-MM-DD.
   const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: zonaHoraria }).format(ahora)
-  const diasDesdeLunes = (new Date(hoy + 'T00:00:00Z').getUTCDay() + 6) % 7
-  return sumarDias(hoy, -diasDesdeLunes)
+  return lunesDe(hoy)
+}
+
+// Semana a la que pertenece una fecha.
+export function lunesDe(fecha: string) {
+  const diasDesdeLunes = (new Date(fecha + 'T00:00:00Z').getUTCDay() + 6) % 7
+  return sumarDias(fecha, -diasDesdeLunes)
 }
 
 // Posición de cada fila de un ranking ordenado de mayor a menor. Los empates comparten posición: 1, 1, 3.
@@ -20,4 +25,28 @@ export function conPosiciones<T extends { metros: number }>(filas: T[]) {
     ...fila,
     posicion: filas.findIndex((otra) => otra.metros === fila.metros) + 1,
   }))
+}
+
+// Ranking de una semana, de mayor a menor. `totales` son las filas de `totales_semanales` de un club.
+export function rankingDe<T extends { semana: string; nombre: string; metros: number }>(
+  totales: T[],
+  semana: string,
+) {
+  return conPosiciones(
+    totales
+      .filter((total) => total.semana === semana)
+      .sort((a, b) => b.metros - a.metros || a.nombre.localeCompare(b.nombre, 'es')),
+  )
+}
+
+// Cambio de puesto de cada fila respecto del ranking de la semana anterior.
+// Positivo: subió esa cantidad de puestos. Negativo: bajó. Null: no tuvo cargas la semana anterior.
+export function conCambios<T extends { ficha_id: string; posicion: number }>(
+  filas: T[],
+  anteriores: { ficha_id: string; posicion: number }[],
+) {
+  return filas.map((fila) => {
+    const anterior = anteriores.find((otra) => otra.ficha_id === fila.ficha_id)
+    return { ...fila, cambio: anterior ? anterior.posicion - fila.posicion : null }
+  })
 }
