@@ -104,7 +104,7 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar, Bienvenida y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
 - `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
 - `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
-- `docs/capturas/`: capturas de Inicio, Entrar, Perfil, Ranking (semana en curso y cerrada) y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho. También de la bienvenida (`bienvenida`), de los pedidos que ve un profesor (`club-pedidos`) y del pedido pendiente que ve la persona (`inicio-pedido-pendiente` y `club-pedido-pendiente`).
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil, Ranking (semana en curso y cerrada), las dos pantallas de Cargar, Evolución y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho. También de la bienvenida (`bienvenida`), de los pedidos que ve un profesor (`club-pedidos`) y del pedido pendiente que ve la persona (`inicio-pedido-pendiente` y `club-pedido-pendiente`).
 
 Estilos y piezas comunes:
 
@@ -112,7 +112,8 @@ Estilos y piezas comunes:
 - Cada pantalla puede tener estilos propios en un archivo `.css` con su mismo nombre, al lado. Ese archivo usa las variables comunes. No define colores ni medidas nuevos.
 - `src/ui.tsx` tiene las piezas comunes: botón, campo, tabla, mensaje de error, estado vacío, avatar, gráfico de barras, minilínea de 8 semanas, menú de acciones y diálogo.
 - `nombrePropio` de `src/ui.tsx` da el nombre de la persona en una lista con otras personas: "Pablo (yo)". Donde ese texto no entra, da "Yo".
-- `src/progreso.ts` calcula la racha y los logros a partir de las cargas.
+- `src/progreso.ts` calcula la racha y los logros a partir de las cargas. También calcula la fecha de cada logro y el mejor puesto en una semana cerrada.
+- `src/evolucion.ts` calcula los metros por día, los metros por semana y la mejor semana. `leerCargas` lee todas las cargas de una ficha.
 - `src/cargas.ts` tiene las reglas de una carga (metros, fecha, duración y largo de pileta) que la app valida antes de guardar, y los cálculos del ritmo y de los largos.
 - `src/equipo.ts` suma los metros de un grupo de fichas por semana. Club lo usa para el gráfico del equipo (9 semanas, con la semana en curso al final) y para la minilínea de cada integrante (8 semanas cerradas).
 - `src/Bienvenida.tsx` es la pantalla del primer ingreso. La app la muestra antes que Inicio a quien no tiene club y no la cerró.

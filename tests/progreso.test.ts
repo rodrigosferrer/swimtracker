@@ -1,7 +1,15 @@
 // Pruebas de la racha y los logros. La última usa la base local.
 import { describe, expect, test } from 'vitest'
 import { leerTodo } from '../src/leerTodo'
-import { logros, proximoLogro, rachas, semanasGanadas, type Carga } from '../src/progreso'
+import {
+  fechasDeLogros,
+  logros,
+  mejorPuesto,
+  proximoLogro,
+  rachas,
+  semanasGanadas,
+  type Carga,
+} from '../src/progreso'
 import { sumarDias } from '../src/semana'
 import { admin, filas } from './ayuda'
 
@@ -85,6 +93,71 @@ describe('logros', () => {
   test('una corrección que baja los metros quita el logro', () => {
     expect(alcanzado([{ fecha: SEMANA, metros: 10_000 }], 'semana10')).toBe(true)
     expect(alcanzado([{ fecha: SEMANA, metros: 9000 }], 'semana10')).toBe(false)
+  })
+})
+
+describe('fecha de un logro', () => {
+  test('es el día en que las cargas alcanzan la condición, aunque lleguen desordenadas', () => {
+    const cargas = [
+      { fecha: sumarDias(SEMANA, 4), metros: 3000 },
+      { fecha: SEMANA, metros: 4000 },
+      { fecha: sumarDias(SEMANA, 2), metros: 3000 },
+      { fecha: sumarDias(SEMANA, 3), metros: 3000 },
+    ]
+    // El miércoles suma 7.000 y el jueves 10.000.
+    expect(fechasDeLogros(cargas)).toEqual({ semana10: sumarDias(SEMANA, 3) })
+  })
+
+  test('los metros de una semana no pasan a la siguiente', () => {
+    const cargas = [
+      { fecha: sumarDias(SEMANA, 6), metros: 9000 },
+      { fecha: sumarDias(SEMANA, 7), metros: 9000 },
+    ]
+    expect(fechasDeLogros(cargas).semana10).toBeUndefined()
+  })
+
+  test('100 km y 250 km en total', () => {
+    const cargas = [0, 1, 2, 3, 4].map((i) => ({ fecha: sumarDias(SEMANA, i * 14), metros: 50_000 }))
+    const fechas = fechasDeLogros(cargas)
+    expect(fechas.total100).toBe(sumarDias(SEMANA, 14))
+    expect(fechas.total250).toBe(sumarDias(SEMANA, 56))
+  })
+
+  test('racha de 10 semanas: la primera carga de la décima semana seguida', () => {
+    // Una semana suelta, una semana vacía y después diez semanas seguidas, con dos cargas cada una.
+    const cargas = [{ fecha: sumarDias(SEMANA, -14), metros: 500 }]
+    for (let i = 0; i < 10; i++) {
+      cargas.push({ fecha: sumarDias(SEMANA, i * 7 + 4), metros: 500 })
+      cargas.push({ fecha: sumarDias(SEMANA, i * 7 + 2), metros: 500 })
+    }
+    expect(fechasDeLogros(cargas.slice(0, -2)).racha10).toBeUndefined()
+    expect(fechasDeLogros(cargas).racha10).toBe(sumarDias(SEMANA, 9 * 7 + 2))
+  })
+
+  test('mejor puesto: el más alto en una semana cerrada y la primera semana en que lo tuvo', () => {
+    const semana = (atras: number) => sumarDias(SEMANA, -7 * atras)
+    const totales = [
+      { ficha_id: 'sofia', semana: semana(3), metros: 5000 },
+      { ficha_id: 'tomas', semana: semana(3), metros: 4000 },
+      { ficha_id: 'yo', semana: semana(3), metros: 3000 },
+      { ficha_id: 'sofia', semana: semana(2), metros: 5000 },
+      { ficha_id: 'yo', semana: semana(2), metros: 4000 },
+      { ficha_id: 'sofia', semana: semana(1), metros: 5000 },
+      { ficha_id: 'yo', semana: semana(1), metros: 4500 },
+      // La semana en curso no cuenta hasta que cierra.
+      { ficha_id: 'yo', semana: SEMANA, metros: 9000 },
+    ]
+    expect(mejorPuesto(totales, 'yo', SEMANA)).toEqual({ posicion: 2, semana: semana(2) })
+    // Sofía ganó tres semanas: vale la primera.
+    expect(mejorPuesto(totales, 'sofia', SEMANA)).toEqual({ posicion: 1, semana: semana(3) })
+    // Un empate en el primer puesto comparte el puesto 1.
+    const empate = [
+      ...totales,
+      { ficha_id: 'yo', semana: semana(4), metros: 100 },
+      { ficha_id: 'tomas', semana: semana(4), metros: 100 },
+    ]
+    expect(mejorPuesto(empate, 'yo', SEMANA)).toEqual({ posicion: 1, semana: semana(4) })
+    expect(mejorPuesto(totales, 'otra', SEMANA)).toBeUndefined()
   })
 })
 

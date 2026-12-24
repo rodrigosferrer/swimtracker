@@ -74,6 +74,53 @@ export function logros(cargas: Carga[], semanaActual: string, ganadas: number): 
   ]
 }
 
+// Fecha en que las cargas alcanzan cada logro que depende solo de ellas. Un logro no alcanzado no tiene fecha.
+export function fechasDeLogros(cargas: Carga[]) {
+  const fechas: Partial<Record<Logro['id'], string>> = {}
+  let total = 0
+  let semana = ''
+  let metrosDeLaSemana = 0
+  let racha = 0
+  for (const carga of [...cargas].sort((a, b) => a.fecha.localeCompare(b.fecha))) {
+    const lunes = lunesDe(carga.fecha)
+    if (lunes !== semana) {
+      racha = semana && lunes === sumarDias(semana, 7) ? racha + 1 : 1
+      semana = lunes
+      metrosDeLaSemana = 0
+    }
+    metrosDeLaSemana += carga.metros
+    total += carga.metros
+    if (metrosDeLaSemana >= 10_000) fechas.semana10 ??= carga.fecha
+    if (total >= 100_000) fechas.total100 ??= carga.fecha
+    if (total >= 250_000) fechas.total250 ??= carga.fecha
+    if (racha >= 10) fechas.racha10 ??= carga.fecha
+  }
+  return fechas
+}
+
+// Mejor puesto de la ficha en las semanas cerradas, y la primera semana en que lo tuvo.
+// Los empates comparten puesto. Undefined si la ficha no tiene metros en ninguna semana cerrada.
+export function mejorPuesto(
+  totales: { ficha_id: string; semana: string; metros: number }[],
+  fichaId: string,
+  semanaActual: string,
+) {
+  let mejor: { posicion: number; semana: string } | undefined
+  for (const propio of totales) {
+    if (propio.ficha_id !== fichaId || propio.semana >= semanaActual) continue
+    const posicion =
+      1 + totales.filter((total) => total.semana === propio.semana && total.metros > propio.metros).length
+    if (
+      !mejor ||
+      posicion < mejor.posicion ||
+      (posicion === mejor.posicion && propio.semana < mejor.semana)
+    ) {
+      mejor = { posicion, semana: propio.semana }
+    }
+  }
+  return mejor
+}
+
 // El logro pendiente con mayor proporción cumplida.
 // Ganar una semana solo es el próximo si es el único pendiente.
 export function proximoLogro(todos: Logro[]) {

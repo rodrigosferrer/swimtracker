@@ -2,7 +2,9 @@
 // Las pruebas de permisos usan la base local con los datos de supabase/seed.sql.
 import { createClient } from '@supabase/supabase-js'
 import { describe, expect, test } from 'vitest'
-import { serieDiaria } from '../src/evolucion'
+import { leerCargas, metrosPorSemana, serieDiaria } from '../src/evolucion'
+import { sumarDias } from '../src/semana'
+import { admin, filas } from './ayuda'
 
 describe('serie diaria', () => {
   test('tres cargas de 3.000 metros en 7 días dan un promedio de 1.286 metros por día', () => {
@@ -42,6 +44,80 @@ describe('serie diaria', () => {
     // La carga del 26 de febrero sale de la ventana de 7 días el 5 de marzo.
     expect(serie.map((dia) => dia.promedio)).toEqual([1000, 1000, 1000, 1000, 0])
   })
+})
+
+describe('metros por semana', () => {
+  // 2026-03-02 es lunes.
+  const SEMANA = '2026-03-02'
+
+  test('da 13 semanas con la semana en curso al final, y cero en las semanas sin cargas', () => {
+    const cargas = [
+      { fecha: '2026-03-04', metros: 1500 }, // miércoles de la semana en curso
+      { fecha: '2026-03-01', metros: 2000 }, // domingo de la semana anterior
+      { fecha: '2026-02-23', metros: 1000 }, // lunes de la semana anterior
+      { fecha: '2025-12-08', metros: 4000 }, // lunes de 12 semanas atrás
+    ]
+    const { ultimas } = metrosPorSemana(cargas, SEMANA)
+    expect(ultimas.map((semana) => semana.metros)).toEqual([4000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3000, 1500])
+    expect(ultimas[0].semana).toBe('2025-12-08')
+    expect(ultimas[12].semana).toBe(SEMANA)
+  })
+
+  test('la mejor semana es la de más metros de todo el historial', () => {
+    const cargas = [
+      { fecha: SEMANA, metros: 3000 },
+      // 14 semanas atrás: queda fuera de las 13 del gráfico.
+      { fecha: sumarDias(SEMANA, -98), metros: 5000 },
+      { fecha: sumarDias(SEMANA, -96), metros: 4000 },
+    ]
+    const { ultimas, mejor } = metrosPorSemana(cargas, SEMANA)
+    expect(mejor).toEqual({ semana: sumarDias(SEMANA, -98), metros: 9000 })
+    expect(ultimas.some((semana) => semana.semana === mejor!.semana)).toBe(false)
+  })
+
+  test('la semana en curso puede ser la mejor', () => {
+    const cargas = [
+      { fecha: sumarDias(SEMANA, -7), metros: 6000 },
+      { fecha: SEMANA, metros: 4000 },
+      { fecha: sumarDias(SEMANA, 2), metros: 2001 },
+    ]
+    expect(metrosPorSemana(cargas, SEMANA).mejor).toEqual({ semana: SEMANA, metros: 6001 })
+  })
+
+  test('si dos semanas empatan, la mejor es la más antigua', () => {
+    const cargas = [
+      { fecha: SEMANA, metros: 5000 },
+      { fecha: sumarDias(SEMANA, -21), metros: 5000 },
+    ]
+    expect(metrosPorSemana(cargas, SEMANA).mejor!.semana).toBe(sumarDias(SEMANA, -21))
+  })
+
+  test('sin cargas, las 13 semanas valen cero y no hay mejor semana', () => {
+    const { ultimas, mejor } = metrosPorSemana([], SEMANA)
+    expect(ultimas.map((semana) => semana.metros)).toEqual(Array(13).fill(0))
+    expect(mejor).toBeUndefined()
+  })
+
+  test('el total y la mejor semana de una ficha con más de 1.000 cargas usan todas sus cargas', async () => {
+    const [ficha] = await filas(admin.from('fichas').insert({ nombre: 'Prueba de 1.100 cargas' }).select())
+    try {
+      // 1.000 cargas de 100 m, dos por semana. Después, 100 cargas de 200 m en una misma semana anterior.
+      const mejorSemana = sumarDias(SEMANA, -7 * 600)
+      const cargas = Array.from({ length: 1100 }, (_, i) => ({
+        ficha_id: ficha.id,
+        fecha: i < 1000 ? sumarDias(SEMANA, -7 * Math.floor(i / 2)) : mejorSemana,
+        metros: i < 1000 ? 100 : 200,
+      }))
+      await filas(admin.from('cargas').insert(cargas).select('id'))
+
+      const todas = await leerCargas(admin, ficha.id)
+      expect(todas).toHaveLength(1100)
+      expect(todas.reduce((total, carga) => total + carga.metros, 0)).toBe(120_000)
+      expect(metrosPorSemana(todas, SEMANA).mejor).toEqual({ semana: mejorSemana, metros: 20_000 })
+    } finally {
+      await admin.from('fichas').delete().eq('id', ficha.id)
+    }
+  }, 30_000)
 })
 
 describe('permisos sobre las cargas de una ficha', () => {
