@@ -1,16 +1,204 @@
 /* Estilos propios de Ranking. */
 /* Semana elegida entre los botones de anterior y siguiente. */
 .semanas {
-  display: flex;
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
   align-items: center;
-  justify-content: space-between;
   gap: var(--e2);
   text-align: center;
 }
 
-.ganador {
-  padding: var(--e3);
-  border-radius: var(--radio-control);
+.semanas .boton {
+  padding: 0;
+  font-size: 20px;
+}
+
+.ranking {
+  display: grid;
+  gap: var(--e4);
+  /* Sin esto, una columna crece con su contenido y la página se desplaza de costado. */
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.ranking strong {
+  overflow-wrap: anywhere;
+}
+
+.ranking .grande {
+  font-size: 44px;
+  line-height: 1;
+}
+
+/* Podio de una semana cerrada: el 2.º a la izquierda, el 1.º al medio y el 3.º a la derecha. */
+.podio {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 6px;
+  padding-bottom: 0;
+  text-align: center;
+}
+
+.podio > div {
+  grid-row: 1;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.podio .p1 {
+  grid-column: 2;
+}
+
+.podio .p2 {
+  grid-column: 1;
+}
+
+.podio .p3 {
+  grid-column: 3;
+}
+
+.podio .cajon {
+  width: 100%;
+  height: 68px;
+  padding-top: 10px;
+  border-radius: var(--radio-control) var(--radio-control) 0 0;
+  background: var(--azul-claro);
+  font-size: 40px;
+  line-height: 1;
+}
+
+.podio .p2 .cajon {
+  height: 96px;
+}
+
+.podio .p1 .cajon {
+  height: 132px;
   background: var(--amarillo);
+  color: var(--azul);
+}
+
+.podio .yo .cajon {
+  background: var(--coral);
+  color: var(--sobre-coral);
+}
+
+/* En el podio angosto, el nombre propio se reduce a "Yo". */
+.podio .largo {
+  display: none;
+}
+
+/* Carrera: un andarivel por nadador, separados por líneas de corchos. */
+.pileta {
+  border-radius: var(--radio-bloque);
+  background: var(--superficie);
+  overflow: hidden;
+}
+
+.andarivel {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e2) var(--e3);
+  padding: var(--e3) var(--e4);
+}
+
+.andarivel + .andarivel {
+  border-top: 3px dashed var(--turquesa);
+}
+
+.andarivel.yo {
+  background: var(--coral-suave);
+}
+
+.andarivel .puesto {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.andarivel .metros {
+  font-size: 20px;
+}
+
+.andarivel .cambio {
+  font-size: var(--t1);
   font-weight: 600;
+  white-space: nowrap;
+  color: var(--tenue);
+}
+
+.andarivel .cambio.sube {
+  color: var(--verde);
+}
+
+.andarivel .cambio.baja {
+  color: var(--rojo);
+}
+
+.andarivel .barra {
+  grid-column: 2 / -1;
+  height: 14px;
+  min-width: 8px;
+  border-radius: 0 7px 7px 0;
+  background: var(--turquesa);
+}
+
+.andarivel.yo .barra {
+  background: var(--coral);
+}
+
+.andarivel.primero .barra {
+  border: 3px solid var(--amarillo);
+}
+
+/* Línea del puesto propio. */
+.puestos {
+  width: 100%;
+  max-width: 480px;
+  font-size: var(--t1);
+  fill: var(--tenue);
+}
+
+.puestos line {
+  stroke: var(--coral);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.puestos line.guia {
+  stroke: var(--borde);
+  stroke-width: 1;
+}
+
+.puestos circle {
+  fill: var(--coral);
+  stroke: var(--coral);
+  stroke-width: 3;
+}
+
+.puestos circle.actual {
+  fill: var(--superficie);
+}
+
+@media (min-width: 900px) {
+  .ranking {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: var(--e5);
+    align-items: start;
+  }
+
+  .ranking > .pila {
+    gap: var(--e5);
+  }
+
+  .podio .largo {
+    display: inline;
+  }
+
+  .podio .corto {
+    display: none;
+  }
+
+  .andarivel {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+  }
 }

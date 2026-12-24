@@ -1,6 +1,6 @@
 // Pruebas del ranking semanal contra la base local con los datos de supabase/seed.sql.
 import { describe, expect, test } from 'vitest'
-import { conPosiciones, semanaEnCurso } from '../src/semana'
+import { conCambios, conPosiciones, rankingDe, semanaEnCurso } from '../src/semana'
 import { DELFINES, SOFIA, TIBURONES, TOMAS, cliente, entrar, filas } from './ayuda'
 
 const CUENTA_PABLO = 'a0000000-0000-0000-0000-000000000002'
@@ -61,6 +61,51 @@ describe('semana en curso', () => {
 test('los empates comparten posición y el siguiente ocupa la que le corresponde por cantidad', () => {
   const filasOrdenadas = [{ metros: 900 }, { metros: 900 }, { metros: 500 }, { metros: 500 }, { metros: 100 }]
   expect(conPosiciones(filasOrdenadas).map((fila) => fila.posicion)).toEqual([1, 1, 3, 3, 5])
+})
+
+describe('cambio de puesto respecto de la semana anterior', () => {
+  const total = (ficha_id: string, semana: string, metros: number) => ({ ficha_id, nombre: ficha_id, semana, metros })
+  const totales = [
+    // Semana anterior: a 1.º, b 2.º, c 3.º, d y e empatan el 4.º.
+    total('a', '2024-01-01', 900),
+    total('b', '2024-01-01', 800),
+    total('c', '2024-01-01', 700),
+    total('d', '2024-01-01', 600),
+    total('e', '2024-01-01', 600),
+    // Semana: c 1.º, a y d empatan el 2.º, e 4.º, f 5.º, b sin cargas.
+    total('c', '2024-01-08', 950),
+    total('a', '2024-01-08', 500),
+    total('d', '2024-01-08', 500),
+    total('e', '2024-01-08', 300),
+    total('f', '2024-01-08', 100),
+  ]
+  const cambios = (semana: string, anterior: string) =>
+    Object.fromEntries(
+      conCambios(rankingDe(totales, semana), rankingDe(totales, anterior)).map((fila) => [
+        fila.ficha_id,
+        [fila.posicion, fila.cambio],
+      ]),
+    )
+
+  test('subida, bajada, igual, empate y nadador nuevo', () => {
+    expect(cambios('2024-01-08', '2024-01-01')).toEqual({
+      c: [1, 2], // subió del 3.º al 1.º
+      a: [2, -1], // bajó del 1.º al 2.º
+      d: [2, 2], // empata el 2.º: subió desde el 4.º compartido
+      e: [4, 0], // quedó igual
+      f: [5, null], // sin cargas la semana anterior: nuevo
+    })
+  })
+
+  test('en la primera semana del club todos son nuevos', () => {
+    expect(Object.values(cambios('2024-01-01', '2023-12-25')).map(([, cambio]) => cambio)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ])
+  })
 })
 
 describe('ranking semanal', () => {
