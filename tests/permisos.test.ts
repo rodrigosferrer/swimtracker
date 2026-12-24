@@ -1,56 +1,20 @@
 // Pruebas de permisos contra la base local con los datos de supabase/seed.sql.
 // Cada cliente consulta la base directamente, como lo haría alguien fuera de la app.
-import { createClient } from '@supabase/supabase-js'
 import { describe, expect, test } from 'vitest'
-
-const DELFINES = 'c0000000-0000-0000-0000-000000000001'
-const TIBURONES = 'c0000000-0000-0000-0000-000000000002'
-const SOFIA = 'f0000000-0000-0000-0000-000000000001' // ficha sin cuenta de Delfines
-const DIEGO = 'f0000000-0000-0000-0000-000000000003' // ficha sin cuenta de Tiburones
-const CUENTA_NICO = 'a0000000-0000-0000-0000-000000000003'
-const HOY = new Date().toISOString().slice(0, 10)
-
-function cliente() {
-  return createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY, {
-    auth: { persistSession: false },
-  })
-}
-
-// Cliente sin restricciones, para preparar y restaurar datos. Usa la clave service_role de
-// Supabase local, que es la misma en toda instalación local: no es un secreto.
-const admin = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU',
-  { auth: { persistSession: false } },
-)
-
-// Cambia el club de una ficha, como lo harán las funciones de la sección Club.
-async function moverFicha(ficha_id: string, club_id: string | null) {
-  expect(await filas(admin.from('fichas').update({ club_id }).eq('id', ficha_id).select())).toHaveLength(1)
-}
-
-async function entrar(persona: string) {
-  const db = cliente()
-  const { error } = await db.auth.signInWithPassword({
-    email: `${persona}@ejemplo.test`,
-    password: 'swimtracker',
-  })
-  if (error) throw error
-  return db
-}
-
-// Filas que devuelve una consulta. Falla si la consulta da error.
-async function filas<T>(consulta: PromiseLike<{ data: T[] | null; error: unknown }>) {
-  const { data, error } = await consulta
-  expect(error).toBeNull()
-  return data!
-}
-
-async function miFicha(db: ReturnType<typeof cliente>) {
-  const { data } = await db.auth.getUser()
-  const [ficha] = await filas(db.from('fichas').select().eq('cuenta_id', data.user!.id))
-  return ficha
-}
+import {
+  CUENTA_NICO,
+  DELFINES,
+  DIEGO,
+  HOY,
+  SOFIA,
+  TIBURONES,
+  admin,
+  cliente,
+  entrar,
+  filas,
+  miFicha,
+  moverFicha,
+} from './ayuda'
 
 describe.each(['ana', 'pablo'])('%s, profesor de Delfines, frente a Tiburones', (persona) => {
   test('lee las cargas de su club y ninguna del otro', async () => {
