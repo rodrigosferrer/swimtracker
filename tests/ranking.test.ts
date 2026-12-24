@@ -27,7 +27,7 @@ async function ranking(db: Db, semana: string) {
 
 // Ana, profesora de Delfines, crea cargas en semanas sin datos de ejemplo y las borra al terminar.
 async function conCargas(
-  cargas: { ficha_id: string; fecha: string; metros: number }[],
+  cargas: { ficha_id: string; fecha: string; metros: number; lugar?: string }[],
   prueba: (ana: Db, ids: string[]) => Promise<void>,
 ) {
   const ana = await entrar('ana')
@@ -119,6 +119,23 @@ describe('ranking semanal', () => {
         const nico = await entrar('nico')
         expect(await ranking(nico, SEMANA)).toEqual([[SOFIA, 1, 1000]])
         expect(await ranking(nico, SEMANA_SIGUIENTE)).toEqual([[SOFIA, 1, 700]])
+      },
+    )
+  })
+
+  test('los metros en aguas abiertas suman en los totales semanales como los de pileta', async () => {
+    await conCargas(
+      [
+        { ficha_id: SOFIA, fecha: SEMANA, metros: 1500, lugar: 'aguas_abiertas' },
+        { ficha_id: SOFIA, fecha: DOMINGO, metros: 400, lugar: 'pileta' },
+        { ficha_id: TOMAS, fecha: SEMANA, metros: 1000, lugar: 'aguas_abiertas' },
+      ],
+      async () => {
+        const nico = await entrar('nico')
+        expect(await ranking(nico, SEMANA)).toEqual([
+          [SOFIA, 1, 1900],
+          [TOMAS, 2, 1000],
+        ])
       },
     )
   })
