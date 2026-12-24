@@ -133,6 +133,111 @@ nav a.active {
   gap: 0.75rem;
 }
 
+.campo select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: white;
+  font-size: 1rem;
+}
+
+/* Mi evolución. */
+.periodos {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.periodos .boton {
+  flex: 1;
+}
+
+.grafico {
+  --promedio: #d9541a;
+  padding: 0.75rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5rem;
+  background: white;
+}
+
+.grafico .detalle {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.grafico .detalle span {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: pre-wrap;
+  color: var(--tenue);
+}
+
+.grafico .detalle b {
+  color: var(--texto);
+}
+
+/* Claves de la leyenda: un rectángulo para las barras y un trazo para la línea. */
+.clave-barra {
+  width: 0.6rem;
+  height: 0.9rem;
+  background: var(--azul);
+}
+
+.clave-linea {
+  width: 1.1rem;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--promedio);
+}
+
+.grafico svg {
+  display: block;
+  width: 100%;
+  /* El dedo recorre los días en horizontal. El desplazamiento vertical sigue siendo de la página. */
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.grafico text {
+  font-size: 10px;
+  fill: var(--tenue);
+}
+
+.grafico .guia {
+  stroke: var(--borde);
+  stroke-width: 1;
+}
+
+.grafico .cursor {
+  stroke: var(--tenue);
+  stroke-width: 1;
+}
+
+.grafico .barra {
+  fill: var(--azul);
+  opacity: 0.55;
+}
+
+.grafico .barra.elegida {
+  opacity: 1;
+}
+
+.grafico .promedio {
+  fill: none;
+  stroke: var(--promedio);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.grafico .punto {
+  fill: var(--promedio);
+  stroke: white;
+  stroke-width: 2;
+}
+
 /* Ranking: semana elegida entre los botones de anterior y siguiente. */
 .semanas {
   display: flex;
