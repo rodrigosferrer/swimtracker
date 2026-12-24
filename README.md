@@ -113,6 +113,7 @@ Estilos y piezas comunes:
 - `nombrePropio` de `src/ui.tsx` da el nombre de la persona en una lista con otras personas: "Pablo (yo)". Donde ese texto no entra, da "Yo".
 - `src/progreso.ts` calcula la racha y los logros a partir de las cargas. También calcula la fecha de cada logro y el mejor puesto en una semana cerrada.
 - `src/evolucion.ts` calcula los metros por día, los metros por semana y la mejor semana. `leerCargas` lee todas las cargas de una ficha.
+- `src/cargas.ts` tiene las reglas de una carga (metros, fecha, duración y largo de pileta) que la app valida antes de guardar, y los cálculos del ritmo y de los largos.
 - `src/leerTodo.ts` lee una consulta completa. Una consulta sola devuelve 1.000 filas como máximo.
 
 Términos del modelo de datos:
