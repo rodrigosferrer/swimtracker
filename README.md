@@ -103,7 +103,7 @@ Para publicar cambios posteriores: cada push a la rama principal publica la web 
 - `src/`: la app. En la raíz están el armado de la app (rutas, menú, sesión, Entrar y Perfil), las piezas comunes y los cálculos sin pantalla (semanas, cargas, evolución, racha y logros).
 - `src/secciones/`: una pantalla por sección del menú (Inicio, Ranking, Cargar, Evolución y Club).
 - `tests/`: pruebas automáticas de los cálculos y de los permisos. Usan el Supabase local.
-- `docs/capturas/`: capturas de Inicio, Entrar, Perfil y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho.
+- `docs/capturas/`: capturas de Inicio, Entrar, Perfil, Ranking (semana en curso y cerrada) y las tres partes de Club (Equipo, Invitar y Agregar nadadores) en 360 px y en 1280 px de ancho.
 
 Estilos y piezas comunes:
 
